@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Test Face Register</title>
+  </head>
+  <body>
+    <h2>Register User with Face</h2>
+    <form
+      action="http://localhost:3000/api/users/register"
+      method="POST"
+      enctype="multipart/form-data"
+    >
+      <label>Name:</label>
+      <input type="text" name="name" /> <br />
+      <label>Email:</label>
+      <input type="text" name="email" /> <br />
+      <label>Password:</label>
+      <input type="password" name="password" /> <br />
+      <label>Image:</label>
+      <input type="file" name="image" /> <br /><br />
+      <button type="submit">Register</button>
+    </form>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+} from 'react-router-dom';
+import './index.css';
+
+import Signup from './pages/Signup';
+import Login from './pages/Login';
+import Home from './pages/Home';
+import ConnectMQTT from './pages/ConnectMQTT';
+import ChartGeneration from './pages/ChartGeneration';
+
+import { AuthProvider } from './context/AuthContext'; 
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <AuthProvider> 
+      <Router>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/connect-mqtt" element={<ConnectMQTT />} />
+          <Route path="/chart-generation" element={<ChartGeneration />} />
+        </Routes>
+      </Router>
+    </AuthProvider>
+  </React.StrictMode>
+);

@@ -1,0 +1,87 @@
+
+const API = 'http://localhost:3000/api';
+
+//Tags
+export async function fetchTags() {
+  const res = await fetch(`${API}/tags/`);
+  return res.json();
+}
+
+//chart
+export async function fetchChart(){
+  const res = await fetch(`${API}/chart/`);
+  return res.json();
+}
+
+//Brokers
+export async function fetchBrokerTypes() {
+  const res = await fetch(`${API}/mqtt/broker-types`);
+  return res.json();
+}
+
+export async function connectToBroker(payload) {
+  return fetch(`${API}/mqtt/connect`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then(res => res.json());
+}
+
+export async function getUserBrokers(userId) {
+  const res = await fetch(`${API}/mqtt/brokers/${userId}`);
+  return res.json();
+}
+
+export async function deleteBrokerConnection(connectionId) {
+  const res = await fetch(`${API}/mqtt/broker/${connectionId}`, {
+    method: 'DELETE',
+  });
+  return res.json();
+}
+
+
+
+//Users
+export async function registerUser(formData) {
+  return fetch(`${API}/users/register`, {
+    method: 'POST',
+    body: formData,
+  }).then((res) => res.json());
+}
+
+export async function loginUser(formData) {
+  try {
+    console.log(formData)
+    const res = await fetch(`${API}/users/login`, {
+      method: 'POST',
+      body: formData,
+    });
+
+
+    const contentType = res.headers.get("content-type");
+    let data = null;
+
+    if (contentType && contentType.includes("application/json")) {
+      data = await res.json();
+    } else {
+      const text = await res.text();
+      console.error("❌ Not JSON:", text);
+      throw new Error("Server did not return JSON");
+    }
+
+    if (!res.ok) {
+      console.error("❌ Server responded with error:", data);
+      throw new Error(data?.message || "Login failed");
+    }
+
+    console.log("✅ Parsed Response:", data);
+    return data;
+  } catch (error) {
+    console.error("🔥 loginUser() failed:", error.message);
+    throw error;
+  }
+}
+
+
+
+

@@ -1,0 +1,6 @@
+quart
+
+face_recognition
+numpy
+asyncpg
+
