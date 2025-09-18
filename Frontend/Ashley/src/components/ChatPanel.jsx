@@ -1,28 +1,85 @@
 import React from "react";
 
-export default function ChatPanel({ messages, input, setInput, sendMessage }) {
+// Simple AI typing dots animation
+function TypingDots() {
+  return (
+    <div className="flex gap-1">
+      <span className="w-2 h-2 bg-gray-500 rounded-full animate-bounce"></span>
+      <span className="w-2 h-2 bg-gray-500 rounded-full animate-bounce [animation-delay:200ms]"></span>
+      <span className="w-2 h-2 bg-gray-500 rounded-full animate-bounce [animation-delay:400ms]"></span>
+    </div>
+  );
+}
+
+export default function ChatPanel({
+  messages,
+  input,
+  setInput,
+  sendMessage,
+  selectedTags,
+  onReselectTags,
+  isAiThinking,
+}) {
   return (
     <div className="w-[20%] flex flex-col p-4 bg-white shadow-md">
       <h2 className="text-lg font-semibold mb-4">Chat with AI</h2>
-      <div className="flex-1 bg-gray-50 rounded-lg p-4 shadow-inner overflow-y-auto mb-4">
-        {messages.length === 0 ? (
-          <p className="text-gray-400 text-sm">No messages yet...</p>
+
+      {/* Chat Messages */}
+      <div
+        className="flex-1 bg-gray-50 rounded-lg p-4 shadow-inner overflow-y-auto mb-4 
+                   flex flex-col-reverse gap-3"
+      >
+        {messages.length === 0 && !isAiThinking ? (
+          <p className="text-gray-400 text-sm mt-auto">No messages yet...</p>
         ) : (
-          messages.map((msg, idx) => (
-            <div
-              key={idx}
-              className={`mb-2 p-2 rounded-lg max-w-xs ${
-                msg.sender === "user"
-                  ? "bg-blue-500 text-white self-end ml-auto"
-                  : "bg-gray-200 text-gray-800 self-start"
-              }`}
-            >
-              {msg.text}
-            </div>
-          ))
+          <>
+            {/* AI thinking bubble at the bottom */}
+            {isAiThinking && (
+              <div className="flex self-start items-center gap-2 bg-gray-200 text-gray-700 rounded-lg p-2 max-w-[70%]">
+                <TypingDots />
+              </div>
+            )}
+
+            {messages
+              .slice()
+              .reverse()
+              .map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`flex flex-col ${
+                    msg.sender === "user" ? "self-end items-end" : "self-start items-start"
+                  }`}
+                >
+                  {/* Message bubble */}
+                  <div
+                    className={`p-3 rounded-lg break-words whitespace-pre-wrap 
+                                inline-block max-w-[100%]`}
+                    style={{ width: "fit-content",
+                            backgroundColor: msg.sender === "user" ? "#3B82F6" : "#E5E7EB",
+                            color: msg.sender === "user" ? "white" : "#1F2937" }}
+                  >
+                    {msg.text}
+                  </div>
+
+                  {/* Tags only for user messages */}
+                  {msg.sender === "user" && msg.tags?.length > 0 && (
+                    <div
+                      className="mt-1 text-xs text-gray-400 cursor-pointer hover:text-gray-600"
+                      title={msg.tags.join(", ")} // full tags on hover
+                      onClick={() => onReselectTags(msg.tags)}
+                    >
+                      {msg.tags.length > 3
+                        ? msg.tags.slice(0, 3).join(", ") + " ..."
+                        : msg.tags.join(", ")}
+                    </div>
+                  )}
+                </div>
+              ))}
+          </>
         )}
       </div>
 
+      {/* Input box */}
       <div className="flex items-end gap-2">
         <textarea
           value={input}
@@ -33,7 +90,7 @@ export default function ChatPanel({ messages, input, setInput, sendMessage }) {
           style={{ maxHeight: "150px" }}
         />
         <button
-          onClick={sendMessage}
+          onClick={() => sendMessage(selectedTags)}
           className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
         >
           Send

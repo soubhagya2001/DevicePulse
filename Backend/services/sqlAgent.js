@@ -2,9 +2,14 @@ const SqlService = require("./sqlService");
 const AIService = require("./aiService");
 
 class SqlAgent {
-  constructor() {
+  constructor(systemInstructions = null) {
     this.sqlService = new SqlService();
-    this.aiService = new AIService();
+
+    // Pass system instructions dynamically if needed
+    this.aiService = new AIService(systemInstructions);
+
+    // Available tools for AI
+    this.tools = ["getTableSchema", "executeQuery"];
   }
 
   async ask(question) {
@@ -12,8 +17,13 @@ class SqlAgent {
       // Step 1: Get schema
       const schema = await this.sqlService.getAllTableSchema();
 
-      // Step 2: Generate SQL
-      const sqlQuery = await this.aiService.generateSQL(question, schema);
+      // Step 2: Generate SQL with tools + dynamic system
+      const sqlQuery = await this.aiService.generateSQL(
+        question,
+        schema,
+        this.tools
+      );
+
       console.log("Generated SQL Query:", sqlQuery);
 
       // Step 3: Execute SQL
@@ -21,7 +31,7 @@ class SqlAgent {
       return result;
     } catch (err) {
       console.error("Error in SqlAgent.ask:", err.message);
-    //   throw err;
+      throw err;
     }
   }
 }

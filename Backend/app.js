@@ -14,7 +14,6 @@ const graphRoutes = require("./routes/graphRoutes");
 const { generateValueAndStoreInReddis } = require("./utils/dataGenerator");
 const wsRedisServer = require("./connections/wsServer");
 const SqlService = require("./services/sqlService");
-const SqlAgent = require("./services/sqlAgent");
 console.log("[App] Initializing server components");
 
 const userRepository = new UserRepository(db);
@@ -52,16 +51,21 @@ const server = app.listen(port, () => {
 
 // sqlService.getAllTableSchema();
 // (async () => {
-//   const agent = new SqlAgent();
+//   const customInstructions = `
+//   You are a very strict SQL generator. 
+//   Always LIMIT results to 10 rows unless the user specifies otherwise.
+//   Never allow UPDATE/DELETE queries.
+//     `;
+//   const agent = new SqlAgent(customInstructions);
 
-//   const question = "List all users present in database.";
+//   const question = "List number of users present in database.";
 //   const result = await agent.ask(question);
 
 //   console.log("Final Result:", result);
 // })();
 
 // Generate values and store in Redis every 3 seconds
-// setInterval(generateValueAndStoreInReddis, 3000);
+setInterval(generateValueAndStoreInReddis, 3000);
 
 // Graceful shutdown
 ["SIGINT", "SIGTERM"].forEach(signal => {

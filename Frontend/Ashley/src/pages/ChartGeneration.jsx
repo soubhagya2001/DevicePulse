@@ -5,6 +5,7 @@ import ChartRenderer from "../components/ChartRenderer";
 import TagSelector from "../components/TagSelector";
 import ChatPanel from "../components/ChatPanel";
 import ChartCard from "../components/ChartCard";
+import { createChartConfig } from "../api";
 
 export default function ChartPage() {
   const [tags, setTags] = useState([]);
@@ -13,28 +14,45 @@ export default function ChartPage() {
   const [input, setInput] = useState("");
   const [allCharts, setAllCharts] = useState([]); 
   const [subscribedTags, setSubscribedTags] = useState(new Set());
+  const [isAiThinking, setIsAiThinking] = useState(false);
 
   // init
   useEffect(() => {
     fetchTags().then(setTags).catch(console.error);
     wsClient.connect();
 
-    wsClient.onTagUpdate((tag, value) => {
-      setAllCharts(prevCharts =>
-        prevCharts.map(chart => {
-          if (chart.config.tags.includes(tag)) {
-            return {
-              ...chart,
-              data: [
-                ...chart.data.slice(-20),
-                { name: new Date().toLocaleTimeString(), [tag]: Number(value) }
-              ]
-            };
+   // inside useEffect
+   wsClient.onTagUpdate((tag, value) => {
+    setAllCharts(prevCharts =>
+      prevCharts.map(chart => {
+        if (chart.config.tags.includes(tag)) {
+          const now = new Date();
+          const timestamp = now.toLocaleTimeString("en-US", { hour12: false }); // hh:mm:ss
+          const lastPoint = chart.data[chart.data.length - 1];
+  
+          let newData;
+          if (lastPoint && lastPoint.name === timestamp) {
+            // 🟢 Merge into same second
+            newData = [
+              ...chart.data.slice(0, -1),
+              { ...lastPoint, [tag]: Number(value) }
+            ];
+          } else {
+            // 🟢 Add new row
+            newData = [
+              ...chart.data.slice(-19),
+              { name: timestamp, [tag]: Number(value) }
+            ];
           }
-          return chart;
-        })
-      );
-    });
+  
+          return { ...chart, data: newData };
+        }
+        return chart;
+      })
+    );
+  });
+  
+
   }, []);
 
   const handleGenerateGraph = async () => {
@@ -62,11 +80,49 @@ export default function ChartPage() {
     );
   };
 
-  const sendMessage = () => {
-    if (!input.trim()) return;
-    setMessages(prev => [...prev, { text: input, sender: "user" }]);
-    setInput("");
-  };
+
+const sendMessage = async () => {
+  if (!input.trim() || selectedTags.length === 0) return;
+
+  // add user message with tags
+  setMessages(prev => [
+    ...prev,
+    { text: input, sender: "user", tags: selectedTags }
+  ]);
+
+  setIsAiThinking(true);
+
+  try {
+    const config = await createChartConfig(input, selectedTags);
+    console.log("📊 Config from AI:", JSON.stringify(config));
+
+    // remove loading + add AI response
+    setIsAiThinking(false);
+    setMessages(prev => [...prev, { text: "Chart created!", sender: "ai" }]);
+
+    const newChart = { id: Date.now(), config, data: [] };
+    setAllCharts(prev => [...prev, newChart]);
+
+    // subscribe missing tags
+    config.tags.forEach(tag => {
+      if (!subscribedTags.has(tag)) {
+        wsClient.subscribe(tag);
+        setSubscribedTags(prev => new Set([...prev, tag]));
+      }
+    });
+  } catch (err) {
+    console.error("Error creating chart:", err);
+    setIsAiThinking(false);
+    setMessages(prev => [...prev, { text: "❌ Failed to create chart", sender: "ai" }]);
+  }
+
+  setInput("");
+};
+
+// 🔹 reselect tags when user clicks faded ones
+const handleReselectTags = (tags) => {
+  setSelectedTags(tags);
+};
 
   return (
     <div className="flex h-screen bg-gray-100">
@@ -100,12 +156,18 @@ export default function ChartPage() {
         </button>
       </div>
 
-      <ChatPanel
-        messages={messages}
-        input={input}
-        setInput={setInput}
-        sendMessage={sendMessage}
-      />
+     {/* Only show chat if tags are selected */}
+     {selectedTags.length > 0 && (
+       <ChatPanel
+       messages={messages}
+       input={input}
+       setInput={setInput}
+       sendMessage={sendMessage}
+       selectedTags={selectedTags}
+       onReselectTags={handleReselectTags}
+       isAiThinking={isAiThinking}
+     />     
+      )}
     </div>
   );
 }

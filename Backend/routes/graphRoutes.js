@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-
+const graphController = require("../controllers/graphController");
 // REST endpoint that returns chart configuration
 router.get("/", (req, res) => {
   // Example config: Bar chart for 5 tags
@@ -71,5 +71,7 @@ router.get("/", (req, res) => {
 
   res.json(randomConfig);
 });
+
+router.post("/graphs",graphController.createGraph)
 
 module.exports = router;

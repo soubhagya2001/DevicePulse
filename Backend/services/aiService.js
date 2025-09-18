@@ -1,25 +1,41 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
-require("dotenv").config();
 
 class AIService {
-  constructor() {
+  constructor(systemInstructions = null) {
     if (!process.env.GEMINI_API_KEY) {
       throw new Error("GEMINI_API_KEY is not set in environment variables");
     }
     this.client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-    this.model = this.client.getGenerativeModel({ model: "gemini-2.5-flash" });
+    this.model = this.client.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+    // Default system instructions
+    this.systemInstructions = systemInstructions || `
+You are an intelligent SQL agent that interacts with a PostgreSQL database.  
+You can use the following tools:
+1. getTableSchema() - Returns the schema of all public tables.
+2. executeQuery(sql) - Executes an SQL query and returns results.
+
+Rules:
+- Generate only PostgreSQL queries.
+- Return only SQL code, no markdown formatting, no explanation.
+- Never generate destructive queries (DROP, TRUNCATE, DELETE) unless user explicitly asks.
+    `;
   }
 
-  async generateSQL(naturalLanguageQuestion, schema) {
+  async generateSQL(naturalLanguageQuestion, schema, tools = []) {
+    const toolsInfo = tools.length
+      ? `You have access to the following tools: ${tools.join(", ")}`
+      : "";
+
     const prompt = `
-You are an SQL assistant. 
-Given the following database schema and a user question, generate a valid SQL query (PostgreSQL syntax only).
-Return only the SQL code without explanation.
+${this.systemInstructions}
+
+${toolsInfo}
 
 Schema:
 ${JSON.stringify(schema, null, 2)}
 
-Question:
+User Question:
 ${naturalLanguageQuestion}
     `;
 
@@ -30,7 +46,7 @@ ${naturalLanguageQuestion}
     text = text.replace(/```sql/gi, "")
                .replace(/```/g, "")
                .trim();
-  
+
     return text;
   }
 }

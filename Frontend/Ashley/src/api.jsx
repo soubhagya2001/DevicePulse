@@ -13,6 +13,27 @@ export async function fetchChart(){
   return res.json();
 }
 
+export const createChartConfig = async (query, selectedTags) => {
+  const res = await fetch(`${API}/chart/graphs`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      query: query,   // e.g. "bar" | "line" | "pie"
+      tags: selectedTags, // array of tags
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to create chart: ${res.status}`);
+  }
+
+  return res.json();
+};
+
+
+
 //Brokers
 export async function fetchBrokerTypes() {
   const res = await fetch(`${API}/mqtt/broker-types`);
