@@ -54,9 +54,11 @@ export default function ChatPanel({
                   <div
                     className={`p-3 rounded-lg break-words whitespace-pre-wrap 
                                 inline-block max-w-[100%]`}
-                    style={{ width: "fit-content",
-                            backgroundColor: msg.sender === "user" ? "#3B82F6" : "#E5E7EB",
-                            color: msg.sender === "user" ? "white" : "#1F2937" }}
+                    style={{
+                      width: "fit-content",
+                      backgroundColor: msg.sender === "user" ? "#3B82F6" : "#E5E7EB",
+                      color: msg.sender === "user" ? "white" : "#1F2937",
+                    }}
                   >
                     {msg.text}
                   </div>
@@ -88,10 +90,16 @@ export default function ChatPanel({
           className="flex-1 p-2 rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-400 focus:outline-none"
           rows={1}
           style={{ maxHeight: "150px" }}
+          disabled={isAiThinking} // ✅ disable typing while AI is thinking (optional)
         />
         <button
           onClick={() => sendMessage(selectedTags)}
-          className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+          className={`px-4 py-2 rounded-lg text-white ${
+            isAiThinking
+              ? "bg-gray-400 cursor-not-allowed"
+              : "bg-blue-500 hover:bg-blue-600"
+          }`}
+          disabled={isAiThinking} // ✅ disable Send button until AI reply comes
         >
           Send
         </button>

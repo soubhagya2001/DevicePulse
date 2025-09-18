@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { fetchTags, fetchChart } from "../api";
 import wsClient from "../utils/wsClient";
-import ChartRenderer from "../components/ChartRenderer";
 import TagSelector from "../components/TagSelector";
 import ChatPanel from "../components/ChatPanel";
 import ChartCard from "../components/ChartCard";
@@ -45,6 +44,7 @@ export default function ChartPage() {
             ];
           }
   
+          console.log("Chart data : ", newData)
           return { ...chart, data: newData };
         }
         return chart;
@@ -124,9 +124,18 @@ const handleReselectTags = (tags) => {
   setSelectedTags(tags);
 };
 
+const clearAllTags = () => {
+  setSelectedTags([]);
+};
+
   return (
     <div className="flex h-screen bg-gray-100">
-      <TagSelector tags={tags} selectedTags={selectedTags} toggleTag={toggleTag} />
+       <TagSelector 
+      tags={tags} 
+      selectedTags={selectedTags} 
+      toggleTag={toggleTag} 
+      clearAll={clearAllTags}   // ✅ Pass function
+    />
 
       <div className="flex-1 flex flex-col items-center justify-center">
         {allCharts.length === 0 ? (

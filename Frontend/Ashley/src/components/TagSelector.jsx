@@ -1,6 +1,6 @@
 import React from "react";
 
-export default function TagSelector({ tags, selectedTags, toggleTag }) {
+export default function TagSelector({ tags, selectedTags, toggleTag, clearAll }) {
   return (
     <div className="w-[20%] bg-white shadow-md p-4 flex flex-col">
       <h2 className="text-lg font-semibold mb-4">Available Tags</h2>
@@ -21,6 +21,16 @@ export default function TagSelector({ tags, selectedTags, toggleTag }) {
           })}
         </div>
       </div>
+
+      {/* ✅ Show button only if tags are selected */}
+      {selectedTags.length > 0 && (
+        <button
+          onClick={clearAll}
+          className="mt-4 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg shadow font-medium"
+        >
+          Clear Selection
+        </button>
+      )}
     </div>
   );
 }
