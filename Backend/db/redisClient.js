@@ -10,7 +10,7 @@ async function getRedisClient() {
       url: process.env.REDIS_URL, // Update if needed
     });
 
-    client.on("error", (err) => console.error("Redis Client Error", err));
+    client.on("error", (err) => console.error("Redis Connection failed : ", err.message));
 
     await client.connect();
     console.log("[DB] Redis connected");

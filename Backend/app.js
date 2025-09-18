@@ -13,12 +13,15 @@ const tagRoutes = require("./routes/tagRoutes");
 const graphRoutes = require("./routes/graphRoutes");
 const { generateValueAndStoreInReddis } = require("./utils/dataGenerator");
 const wsRedisServer = require("./connections/wsServer");
-
+const SqlService = require("./services/sqlService");
+const SqlAgent = require("./services/sqlAgent");
 console.log("[App] Initializing server components");
 
 const userRepository = new UserRepository(db);
 const userService = new UserService(userRepository);
 const userController = new UserController(userService);
+const sqlService = new SqlService();
+
 
 const app = express();
 app.use(express.json());
@@ -47,8 +50,18 @@ const server = app.listen(port, () => {
   console.log(`[App] Server started on port ${port}`);
 });
 
+// sqlService.getAllTableSchema();
+// (async () => {
+//   const agent = new SqlAgent();
+
+//   const question = "List all users present in database.";
+//   const result = await agent.ask(question);
+
+//   console.log("Final Result:", result);
+// })();
+
 // Generate values and store in Redis every 3 seconds
-setInterval(generateValueAndStoreInReddis, 3000);
+// setInterval(generateValueAndStoreInReddis, 3000);
 
 // Graceful shutdown
 ["SIGINT", "SIGTERM"].forEach(signal => {
