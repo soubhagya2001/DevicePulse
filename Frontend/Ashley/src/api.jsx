@@ -13,7 +13,12 @@ export async function fetchChart(){
   return res.json();
 }
 
-export const createChartConfig = async (query, selectedTags) => {
+export async function fetchLiveGraph(userId){
+  const res = await fetch(`${API}/chart/fetchLiveGraphs/${userId}`)
+  return res.json()
+}
+
+export const createChartConfig = async (query, selectedTags, userName, userId) => {
   const res = await fetch(`${API}/chart/graphs`, {
     method: "POST",
     headers: {
@@ -22,6 +27,8 @@ export const createChartConfig = async (query, selectedTags) => {
     body: JSON.stringify({
       query: query,   // e.g. "bar" | "line" | "pie"
       tags: selectedTags, // array of tags
+      userName: userName,
+      userId: userId
     }),
   });
 
@@ -31,6 +38,25 @@ export const createChartConfig = async (query, selectedTags) => {
 
   return res.json();
 };
+
+// api.js
+export async function deleteChart(id) {
+  try {
+    const res = await fetch(`${API}/chart/delete/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    if (!res.ok) throw new Error("Failed to delete chart");
+    return await res.json();
+  } catch (err) {
+    console.error("❌ Error deleting chart:", err);
+    throw err;
+  }
+}
+
 
 
 

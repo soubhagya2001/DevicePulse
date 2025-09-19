@@ -14,12 +14,15 @@ const graphRoutes = require("./routes/graphRoutes");
 const { generateValueAndStoreInReddis } = require("./utils/dataGenerator");
 const wsRedisServer = require("./connections/wsServer");
 const SqlService = require("./services/sqlService");
+const GraphRepository = require("./repositories/graphRepository");
+const {fetchGraphConfig} = require("./services/graphService");
 console.log("[App] Initializing server components");
 
 const userRepository = new UserRepository(db);
 const userService = new UserService(userRepository);
 const userController = new UserController(userService);
 const sqlService = new SqlService();
+const graphRepo = new GraphRepository();
 
 
 const app = express();
@@ -66,6 +69,14 @@ const server = app.listen(port, () => {
 
 // Generate values and store in Redis every 3 seconds
 setInterval(generateValueAndStoreInReddis, 3000);
+
+//test
+// graphRepo.fetchGraphConfigByUserKey(1);
+// (async ()=> {
+//   const test = await graphRepo.insertGraphConfig(1,'test1',['tets'],'test','admin');
+// console.log(test);
+// })();
+// fetchGraphConfig(1);
 
 // Graceful shutdown
 ["SIGINT", "SIGTERM"].forEach(signal => {

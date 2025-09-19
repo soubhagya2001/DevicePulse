@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { fetchTags, fetchChart } from "../api";
+import { fetchTags, fetchChart, fetchLiveGraph } from "../api";
 import wsClient from "../utils/wsClient";
 import TagSelector from "../components/TagSelector";
 import ChatPanel from "../components/ChatPanel";
 import ChartCard from "../components/ChartCard";
-import { createChartConfig } from "../api";
+import { createChartConfig,deleteChart } from "../api";
+import { useAuth } from "../context/AuthContext";
 
 export default function ChartPage() {
   const [tags, setTags] = useState([]);
@@ -14,6 +15,8 @@ export default function ChartPage() {
   const [allCharts, setAllCharts] = useState([]); 
   const [subscribedTags, setSubscribedTags] = useState(new Set());
   const [isAiThinking, setIsAiThinking] = useState(false);
+
+  const {user} = useAuth();
 
   // init
   useEffect(() => {
@@ -44,7 +47,7 @@ export default function ChartPage() {
             ];
           }
   
-          console.log("Chart data : ", newData)
+          // console.log("Chart data : ", newData)
           return { ...chart, data: newData };
         }
         return chart;
@@ -55,11 +58,56 @@ export default function ChartPage() {
 
   }, []);
 
+
+  useEffect(() => {
+    const fetchUserGraphs = async () => {
+      if (user && user.id) {
+        try {
+          const graphs = await fetchLiveGraph(user.id);
+  
+          // Log the raw response to inspect its structure
+          // console.log("📊 Live Graphs from DB:", graphs);
+  
+          // Check if the response is an array before proceeding
+          if (Array.isArray(graphs)) {
+            // Map graphs to the state format
+            setAllCharts(graphs.map(graph => ({
+              id: graph.livegraphkey,
+              config: {
+                graphType: graph.graph_type,
+                tags: graph.tags,
+                title: graph.title,
+              },
+              data: [], // Initially empty data, which can be populated later
+            })));
+  
+            // Subscribe to tags of each fetched graph
+            graphs.forEach(graph => {
+              graph.tags.forEach(tag => {
+                if (!subscribedTags.has(tag)) {
+                  wsClient.subscribe(tag);
+                  setSubscribedTags(prev => new Set([...prev, tag]));
+                }
+              });
+            });
+          } else {
+            console.error("Fetched data is not an array:", graphs);
+          }
+        } catch (error) {
+          console.error("Error fetching live graphs:", error);
+        }
+      }
+    };
+  
+    fetchUserGraphs();
+  }, [user]);  // Only run when `user` or `subscribedTags` changes
+  
+
   const handleGenerateGraph = async () => {
     try {
       const config = await fetchChart();
-      console.log("📊 Config from API:", config);
 
+      console.log(`Config in handle generate graph : `, config);
       const newChart = { id: Date.now(), config, data: [] };
       setAllCharts(prev => [...prev, newChart]);
 
@@ -93,7 +141,7 @@ const sendMessage = async () => {
   setIsAiThinking(true);
 
   try {
-    const config = await createChartConfig(input, selectedTags);
+    const config = await createChartConfig(input, selectedTags,user?.name, user?.id);
     console.log("📊 Config from AI:", JSON.stringify(config));
 
     // remove loading + add AI response
@@ -145,12 +193,18 @@ const clearAllTags = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {allCharts.map(chart => (
                 <ChartCard
-                  key={chart.id}
-                  chart={chart}
-                  onDelete={(id) =>
-                    setAllCharts(prev => prev.filter(c => c.id !== id))
+                key={chart.id}
+                chart={chart}
+                onDelete={async (id) => {
+                  try {
+                    await deleteChart(id);   // ⬅️ Call backend
+                    setAllCharts(prev => prev.filter(c => c.id !== id)); // update UI
+                  } catch (err) {
+                    console.error("❌ Delete failed:", err);
+                    alert("Failed to delete chart");
                   }
-                />
+                }}
+              />
               ))}
             </div>
           </div>

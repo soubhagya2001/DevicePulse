@@ -72,6 +72,10 @@ router.get("/", (req, res) => {
   res.json(randomConfig);
 });
 
-router.post("/graphs",graphController.createGraph)
+router.post("/graphs",graphController.createGraph);
+
+router.get("/fetchLiveGraphs/:userId",graphController.fetchGraphConfig);
+
+router.delete("/delete/:id",graphController.deleteGraph);
 
 module.exports = router;
