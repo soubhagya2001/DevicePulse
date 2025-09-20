@@ -68,7 +68,7 @@ const ConnectMQTT = () => {
   };
 
   return (
-    <Layout>
+    <div>
       <div className="p-8 max-w-4xl mx-auto">
         <h2 className="text-2xl font-bold mb-4">Connect to MQTT Broker</h2>
         <form onSubmit={handleConnect} className="grid gap-4 bg-white p-6 rounded shadow">
@@ -140,7 +140,7 @@ const ConnectMQTT = () => {
           </div>
         </div>
       </div>
-    </Layout>
+    </div>
   );
 };
 

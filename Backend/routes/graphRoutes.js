@@ -78,4 +78,6 @@ router.get("/fetchLiveGraphs/:userId",graphController.fetchGraphConfig);
 
 router.delete("/delete/:id",graphController.deleteGraph);
 
+router.get("/graphs/:userId", graphController.fetchGraphGenerationChats);
+
 module.exports = router;

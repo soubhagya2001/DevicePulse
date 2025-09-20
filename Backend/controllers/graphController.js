@@ -34,10 +34,8 @@ class GraphController {
     // GET /api/chart/graphs/:userKey
     async fetchGraphConfig(req, res) {
       try {
-        console.log(req.params);
         const { userId } = req.params;
-        console.log(userId)
-  
+ 
         // Fetch graph configuration by userKey
         const graphConfig = await graphService.fetchGraphConfig(userId);
   
@@ -66,6 +64,25 @@ class GraphController {
       res.status(500).json({ error: "Failed to delete graph" });
     }
   }
+
+    // GET /api/chart/graphs/chat/:userKey
+    async fetchGraphGenerationChats(req, res) {
+      try {
+        const { userId } = req.params;
+ 
+        // Fetch graph configuration by userKey
+        const chats = await graphService.fetchChatUsingUserKey(userId);
+        // console.log(chats);
+        if (!chats) {
+          return res.status(404).json({ error: `No chats found for user: ${userKey}` });
+        }
+  
+        res.status(200).json(chats);
+      } catch (error) {
+        console.error("Error fetching graph generation chats:", error);
+        res.status(500).json({ error: "Failed to fetch graph chats" });
+      }
+    }
 }
 
 module.exports = new GraphController();

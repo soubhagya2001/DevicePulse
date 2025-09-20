@@ -18,6 +18,11 @@ export async function fetchLiveGraph(userId){
   return res.json()
 }
 
+export async function fetchGraphGenerationChats(userId){
+  const res = await fetch(`${API}/chart/graphs/${userId}`);
+  return res.json();
+}
+
 export const createChartConfig = async (query, selectedTags, userName, userId) => {
   const res = await fetch(`${API}/chart/graphs`, {
     method: "POST",

@@ -8,10 +8,13 @@ class GraphService {
       Rules:
       - Always return valid JSON only.
       - Format must be:
+      - In msg write a custom message like chart has been generated successfully
+      - Dont ask for actual data and specify which variable maps to X-axis and Y-axis for a more relevant visualization.
         {
           graphType: "bar" | "line" | "pie",
           tags: string[],
-          title: string
+          title: string,
+          msg: string
         }
       - Do not include datasets, labels, options, or Chart.js-specific fields.
     `);
@@ -26,7 +29,7 @@ class GraphService {
         User wants to create a chart with tags: ${tags.join(", ")}.
         Instruction: ${query}.
         Return only Recharts JSON config in the format:
-        { graphType: "bar"|"line"|"pie", tags: string[], title: string }
+        { graphType: "bar"|"line"|"pie", tags: string[], title: string, msg: string }
       `;
 
       // Call AI model to generate the content
@@ -45,17 +48,24 @@ class GraphService {
         parsed.tags = parsed.data.datasets.map(d => d.label);
       }
 
+      console.log(parsed)
+
+      if(!parsed.msg){
+        parsed.msg = 'Chart generated successfully.'
+      }
+      
+    // 🆕 Save chat history (user query + AI response)
+    await this.insertGraphGenerationChart(
+      userId,          // userKey
+      query,           // userMessage
+      parsed.msg,      // aiResponse
+      userName         // insertedBy
+    );
+
        // Save the generated graph config into the database
     const { LiveGraphKey, LiveGraphID } = await this.graphRepo.insertGraphConfig(
       userId, parsed.graphType, parsed.tags, parsed.title, userName
     );
-
-    // console.log(`Returning data from create graph service : `,{
-    //   ...parsed,
-    //   LiveGraphKey,
-    //   LiveGraphID
-    // })
-
     // Add the generated IDs to the returned graph config
     return {
       ...parsed,
@@ -86,6 +96,26 @@ class GraphService {
     } catch (error) {
       console.error("Error deleting live graph:", error);
       throw new Error("Failed to delete live graph");
+    }
+  }
+
+  async insertGraphGenerationChart(userkey, userMessage, aiResponse, insertedBy){
+    try{
+      const isInsertedSuccessfully = await this.graphRepo.insertChat(userkey, userMessage, aiResponse, insertedBy)
+      return isInsertedSuccessfully;
+    }catch(error){
+      console.error("Error inserting chat:", error);
+      throw new Error("Failed to insert chat");
+    }
+  }
+
+  async fetchChatUsingUserKey(userKey){
+    try{
+      const getAllChats = await this.graphRepo.getChatsByUserKey(userKey);
+      return getAllChats;
+    }catch(error){
+      console.error("Error getting user graph generation chatd:", error);
+      throw new Error("Failed to ftech chat");
     }
   }
 }

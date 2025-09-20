@@ -1,5 +1,4 @@
 import React from "react";
-
 // Simple AI typing dots animation
 function TypingDots() {
   return (

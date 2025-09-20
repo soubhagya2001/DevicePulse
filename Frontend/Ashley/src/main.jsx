@@ -1,3 +1,4 @@
+// main.jsx
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import {
@@ -12,19 +13,25 @@ import Login from './pages/Login';
 import Home from './pages/Home';
 import ConnectMQTT from './pages/ConnectMQTT';
 import ChartGeneration from './pages/ChartGeneration';
+import Layout from './components/Layout';
 
 import { AuthProvider } from './context/AuthContext'; 
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <AuthProvider> 
+    <AuthProvider>
       <Router>
         <Routes>
+          {/* Public routes */}
           <Route path="/" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/connect-mqtt" element={<ConnectMQTT />} />
-          <Route path="/chart-generation" element={<ChartGeneration />} />
+
+          {/* Protected routes (with Sidebar + Topbar) */}
+          <Route element={<Layout />}>
+            <Route path="/home" element={<Home />} />
+            <Route path="/connect-mqtt" element={<ConnectMQTT />} />
+            <Route path="/chart-generation" element={<ChartGeneration />} />
+          </Route>
         </Routes>
       </Router>
     </AuthProvider>
