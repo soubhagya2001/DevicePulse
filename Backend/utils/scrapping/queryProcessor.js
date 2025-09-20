@@ -1,0 +1,44 @@
+// src/lib/queryProcessor.js
+const VectorStore = require('../../db/vecctorStore');
+const Gemini = require('../aiModel/gemini');
+
+const vectorStore = new VectorStore();
+// const gemini = new Gemini();
+
+/**
+ * Processes a user question, embeds it, and finds relevant data in ChromaDB.
+ * @param {string} question - The user's question.
+ * @param {number} limit - The number of results to return.
+ * @returns {Promise<Array<{ id: string, text: string, metadata: object, score: number }>>} - The relevant data.
+ */
+async function queryChromaDB(question, limit = 5, aiObject, model) {
+  try {
+    // Step 1: Generate embedding for the user question
+    const questionEmbedding = await aiObject.generateEmbedding(question, model);
+
+    // Step 2: Initialize ChromaDB collection
+    await vectorStore.initialize();
+
+    // Step 3: Query ChromaDB for relevant documents
+    const results = await vectorStore.collection.query({
+      queryEmbeddings: [questionEmbedding],
+      nResults: limit, // Number of results to return
+      include: ['metadatas', 'distances'], // Include metadata and distances
+    });
+
+    // Step 4: Format and return the results
+    const formattedResults = results.ids[0].map((id, index) => ({
+      id: id, // Document ID
+      text: results.metadatas[0][index].text, // Fetch text from metadata
+      metadata: results.metadatas[0][index], // Full metadata object
+      score: results.distances[0][index], // Similarity score
+    }));
+
+    return formattedResults;
+  } catch (error) {
+    console.error('Error querying ChromaDB:', error.message);
+    throw error;
+  }
+}
+
+module.exports = { queryChromaDB };
