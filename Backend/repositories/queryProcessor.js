@@ -1,6 +1,6 @@
 // src/lib/queryProcessor.js
-const VectorStore = require('../../db/vecctorStore');
-const Gemini = require('../aiModel/gemini');
+const VectorStore = require('../db/vectorStore');
+const Gemini = require('../services/aiService');
 
 const vectorStore = new VectorStore();
 // const gemini = new Gemini();

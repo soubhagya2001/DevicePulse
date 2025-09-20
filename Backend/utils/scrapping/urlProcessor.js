@@ -1,30 +1,59 @@
 // src/lib/urlProcessor.js
 const Scraper = require('./scraper');
 const Chunker = require('./chunker');
-const VectorStore = require('../../db/vecctorStore');
-const Gemini = require('../aiModel/gemini');
+const VectorStore = require('../../db/vectorStore');
+const { Gemini } = require('../../services/aiService');
 const { generateChunkId } = require('../scrapping/chunkManager');
 const { CHUNKING } = require('../../configurations/scrapConfigurations');
+require('dotenv').config();
 
 const scraper = new Scraper();
 const chunker = new Chunker();
 const vectorStore = new VectorStore();
-const gemini = new Gemini();
+const gemini = new Gemini(process.env.GEMINI_API_KEY);
 
-/**
- * Normalizes a URL by removing fragments and trailing slashes.
- * @param {string} url - The URL to normalize.
- * @returns {string} - The normalized URL.
- */
+
 function normalizeUrl(url) {
   return new URL(url).origin + new URL(url).pathname.replace(/\/$/, ''); // Remove trailing slashes
 }
 
-/**
- * Processes a single URL: scrapes, chunks, generates embeddings, and stores data in the database.
- * @param {string} url - The URL to process.
- * @returns {Promise<{ internalLinks: string[], externalLinks: string[] }>} - Internal and external links.
- */
+
+function cleanHTML(text) {
+  // Remove scripts and styles
+  text = text.replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, '');
+  text = text.replace(/<style[\s\S]*?>[\s\S]*?<\/style>/gi, '');
+  // Remove remaining HTML tags
+  text = text.replace(/<[^>]+>/g, '');
+  // Collapse whitespace
+  return text.replace(/\s+/g, ' ').trim();
+}
+
+
+function chunkTextByBytes(text, maxBytes = 30000) {
+  const encoder = new TextEncoder();
+  const chunks = [];
+  let start = 0;
+
+  while (start < text.length) {
+    let end = start;
+    let size = 0;
+
+    while (end < text.length) {
+      const charBytes = encoder.encode(text[end]).length;
+      if (size + charBytes > maxBytes) break;
+      size += charBytes;
+      end++;
+    }
+
+    const chunk = text.slice(start, end).trim();
+    if (chunk) chunks.push(chunk);
+    start = end;
+  }
+
+  return chunks;
+}
+
+
 async function processUrl(url) {
   const processedUrls = new Set(); // Track processed URLs
 
@@ -69,22 +98,21 @@ async function processUrl(url) {
   }
 }
 
-/**
- * Processes and stores data for a single URL.
- * @param {string} url - The URL to process.
- * @param {string} head - The <head> content of the page.
- * @param {string} body - The <body> content of the page.
- * @returns {Promise<void>}
- */
+
 async function processAndStoreData(url, head, body) {
-  // Step 1: Chunk the body content
-  const chunks = chunker.chunkText(body, CHUNKING.MAX_CHUNK_SIZE);
+  // Step 1: Clean HTML and chunk the body content by bytes
+  const cleanedBody = cleanHTML(body);
+  const chunks = chunkTextByBytes(cleanedBody, 30000);
 
   // Step 2: Generate embeddings for each chunk
   const embeddings = [];
   for (const chunk of chunks) {
-    const embedding = await gemini.generateEmbedding(chunk);
-    embeddings.push(embedding);
+    try {
+      const embedding = await gemini.generateEmbedding(chunk, process.env.GEMINI_EMBEDDING_MODEL);
+      embeddings.push(embedding);
+    } catch (err) {
+      console.error(`Error embedding chunk: ${err.message}`);
+    }
   }
 
   // Step 3: Generate IDs for each chunk
@@ -103,41 +131,5 @@ async function processAndStoreData(url, head, body) {
 
   console.log(`Data processed and stored for URL: ${url}`);
 }
-
-// /**
-//  * Processes a user question, embeds it, and finds relevant data in ChromaDB.
-//  * @param {string} question - The user's question.
-//  * @param {number} limit - The number of results to return.
-//  * @returns {Promise<Array<{ text: string, url: string, score: number }>>} - The relevant data.
-//  */
-// async function queryChromaDB(question, limit = 5) {
-//   try {
-//     // Step 1: Generate embedding for the user question
-//     const questionEmbedding = await gemini.generateEmbedding(question);
-
-//     // Step 2: Initialize ChromaDB collection
-//     await vectorStore.initialize();
-
-//     // Step 3: Query ChromaDB for relevant documents
-//     const results = await vectorStore.collection.query({
-//       queryEmbeddings: [questionEmbedding],
-//       nResults: limit, // Number of results to return
-//     });
-
-//     // Step 4: Format and return the results
-//     const formattedResults = results.ids[0].map((id, index) => ({
-//       text: results.documents[0][index], // Document text
-//       url: results.metadatas[0][index].url, // URL from metadata
-//       score: results.distances[0][index], // Similarity score
-//     }));
-
-//     return formattedResults;
-//   } catch (error) {
-//     console.error("Error querying ChromaDB:", error.message);
-//     throw error;
-//   }
-// }
-
-// module.exports = { queryChromaDB };
 
 module.exports = { processUrl };

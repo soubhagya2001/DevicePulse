@@ -1,4 +1,4 @@
-const AIService = require('../services/aiService');
+const { AIService } = require('../services/aiService');
 const GraphRepository = require('../repositories/graphRepository');
 
 class GraphService {
