@@ -14,6 +14,7 @@
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
     "axios": "^1.10.0",
+    "chromadb": "^3.0.15",
     "cors": "^2.8.5",
     "dotenv": "^17.0.1",
     "express": "^5.1.0",
@@ -24,5 +25,8 @@
     "nodemon": "^3.1.10",
     "pg": "^8.16.3",
     "redis": "^5.8.2"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2"
   }
 }

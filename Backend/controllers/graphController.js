@@ -40,7 +40,7 @@ class GraphController {
         const graphConfig = await graphService.fetchGraphConfig(userId);
   
         if (!graphConfig) {
-          return res.status(404).json({ error: `No graph config found for user: ${userKey}` });
+          return res.status(404).json({ error: `No graph config found for user: ${userId}` });
         }
   
         res.status(200).json(graphConfig);

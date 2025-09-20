@@ -3,7 +3,7 @@ const API = 'http://localhost:3000/api';
 
 //Tags
 export async function fetchTags() {
-  const res = await fetch(`${API}/tags/`);
+  const res = await fetch(`${API}/tags/getAllTags`);
   return res.json();
 }
 

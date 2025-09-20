@@ -11,20 +11,24 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
   const navigate = useNavigate();
 
   const menuItems = [
-    { icon: <FaHome />, label: "Home", path: "/home" },
-    { icon: <FaChartBar />, label: "Connect MQTT", path: "/connect-mqtt" },
-    { icon: <FaFileAlt />, label: "Reports", path: "/reports" },
-    { icon: <FaUsers />, label: "Users", path: "/users" },
-    { icon: <FaFileAlt />, label: "Chart Generation", path: "/chart-generation" },
+    { icon: <FaHome />, label: 'Home', path: '/home' },
+    { icon: <FaChartBar />, label: 'Connect MQTT', path: '/connect-mqtt' },
+    // { icon: <FaFileAlt />, label: 'Reports', path: '/reports' },
+    // { icon: <FaUsers />, label: 'Users', path: '/users' },
+    { icon: <FaFileAlt />, label: 'Chart Generation', path: '/chart-generation' },
   ];
 
   return (
     <div
       className={`h-full flex flex-col bg-gradient-to-b from-gray-900 to-gray-700 text-white shadow-lg transition-all duration-300
-        ${collapsed ? "w-20" : "w-60"}`}
+        ${collapsed ? 'w-20' : 'w-60'}`}
     >
-      {/* Top Section with Collapse Button */}
-      <div className="flex justify-end p-4 border-b border-gray-700 justify-center">
+      {/* Top Section */}
+      <div
+        className={`flex items-center p-4 border-b border-gray-700 
+    ${collapsed ? 'justify-center' : 'justify-between'}`}
+      >
+        {!collapsed && <span className="text-xl font-bold">Ashley</span>}
         <button
           onClick={toggleSidebar}
           className="p-2 rounded-md hover:bg-gray-600 transition-colors"
@@ -39,9 +43,9 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
           <li
             key={idx}
             onClick={() => navigate(item.path)}
-            title={collapsed ? item.label : ""} // ✅ Tooltip only when collapsed
+            title={collapsed ? item.label : ''} // Tooltip only when collapsed
             className={`flex items-center p-2 rounded cursor-pointer hover:bg-gray-600 
-              ${collapsed ? "justify-center" : "space-x-2"}`}
+              ${collapsed ? 'justify-center' : 'space-x-2'}`}
           >
             <span className="text-indigo-300 text-lg">{item.icon}</span>
             {!collapsed && <span className="text-lg">{item.label}</span>}
@@ -53,6 +57,7 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
 };
 
 
+
 export const Topbar = ({ userName, onLogoutClick }) => {
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef();
@@ -62,8 +67,8 @@ export const Topbar = ({ userName, onLogoutClick }) => {
   const pageTitles = {
     "/home": "Home",
     "/connect-mqtt": "Connect MQTT",
-    "/reports": "Reports",
-    "/users": "Users",
+    // "/reports": "Reports",
+    // "/users": "Users",
     "/chart-generation": "Chart Generation",
   };
 

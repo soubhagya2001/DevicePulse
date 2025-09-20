@@ -1,4 +1,4 @@
-import React from "react";
+import React from 'react';
 // Simple AI typing dots animation
 function TypingDots() {
   return (
@@ -46,7 +46,7 @@ export default function ChatPanel({
                 <div
                   key={idx}
                   className={`flex flex-col ${
-                    msg.sender === "user" ? "self-end items-end" : "self-start items-start"
+                    msg.sender === 'user' ? 'self-end items-end' : 'self-start items-start'
                   }`}
                 >
                   {/* Message bubble */}
@@ -54,24 +54,25 @@ export default function ChatPanel({
                     className={`p-3 rounded-lg break-words whitespace-pre-wrap 
                                 inline-block max-w-[100%]`}
                     style={{
-                      width: "fit-content",
-                      backgroundColor: msg.sender === "user" ? "#3B82F6" : "#E5E7EB",
-                      color: msg.sender === "user" ? "white" : "#1F2937",
+                      width: 'fit-content',
+                      backgroundColor: msg.sender === 'user' ? '#3B82F6' : '#E5E7EB',
+                      color: msg.sender === 'user' ? 'white' : '#1F2937',
                     }}
                   >
                     {msg.text}
                   </div>
 
-                  {/* Tags only for user messages */}
-                  {msg.sender === "user" && msg.tags?.length > 0 && (
+                  {msg.sender === 'user' && msg.tags?.length > 0 && (
                     <div
-                      className="mt-1 text-xs text-gray-400 cursor-pointer hover:text-gray-600"
-                      title={msg.tags.join(", ")} // full tags on hover
+                      className={`mt-1 text-xs text-gray-400 cursor-pointer hover:text-gray-600 ${
+                        msg.sender === 'user' ? 'self-end text-right' : 'self-start text-left'
+                      }`}
+                      title={msg.tags.join(', ')}
                       onClick={() => onReselectTags(msg.tags)}
                     >
                       {msg.tags.length > 3
-                        ? msg.tags.slice(0, 3).join(", ") + " ..."
-                        : msg.tags.join(", ")}
+                        ? msg.tags.slice(0, 3).join(', ') + ' ...'
+                        : msg.tags.join(', ')}
                     </div>
                   )}
                 </div>
@@ -88,15 +89,13 @@ export default function ChatPanel({
           placeholder="Type your message..."
           className="flex-1 p-2 rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-400 focus:outline-none"
           rows={1}
-          style={{ maxHeight: "150px" }}
+          style={{ maxHeight: '150px' }}
           disabled={isAiThinking} // ✅ disable typing while AI is thinking (optional)
         />
         <button
           onClick={() => sendMessage(selectedTags)}
           className={`px-4 py-2 rounded-lg text-white ${
-            isAiThinking
-              ? "bg-gray-400 cursor-not-allowed"
-              : "bg-blue-500 hover:bg-blue-600"
+            isAiThinking ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'
           }`}
           disabled={isAiThinking} // ✅ disable Send button until AI reply comes
         >

@@ -1,0 +1,19 @@
+{
+  "name": "data-simulator",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "nodemon index.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^17.2.2",
+    "nodemon": "^3.1.10",
+    "redis": "^5.8.2",
+    "xlsx": "^0.18.5"
+  }
+}

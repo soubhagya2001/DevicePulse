@@ -1,0 +1,52 @@
+# Node and React dependencies / build outputs
+node_modules
+dist
+build
+.out
+.env
+.vscode
+
+# Python virtual environments
+venv
+__pycache__
+*.pyc
+
+# Logs
+*.log
+
+# Git
+.git
+.gitignore
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Compiled files
+*.exe
+*.dll
+*.class
+
+# Ignoring JSON config that shouldn't be formatted (optional)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Ignore large data / excel / csv files
+*.csv
+*.xlsx
+*.xls
+*.db
+
+# Ignore media assets
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+*.mp4
+*.mp3
+*.wav
+
+# Ignore Python scripts entirely if you don't want them formatted by Prettier
+*.py

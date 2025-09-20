@@ -1,59 +1,71 @@
-// wsClient.js
 class WSClient {
   constructor() {
     this.ws = null;
-    this.listeners = {}; // { tagName: [callback1, callback2] }
-    this.globalListeners = []; // [(tag, value) => {}]
+    this.listeners = {};
+    this.globalListeners = [];
+    this.subscribedTags = new Set();
+    this.reconnectDelay = 1000; // start with 1s
+    this.maxReconnectDelay = 10000; // max 10s
+    this.url = 'ws://localhost:5000/ws';
+    this.shouldReconnect = true;
   }
 
   connect() {
-    if (!this.ws || this.ws.readyState === WebSocket.CLOSED) {
-      this.ws = new WebSocket("ws://localhost:5000/ws");
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) return;
 
-      this.ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          const tag = data.tag;
-          const value = data.value;
+    this.ws = new WebSocket(this.url);
 
-          // tag-specific listeners
-          if (this.listeners[tag]) {
-            this.listeners[tag].forEach((cb) => cb(value));
-          }
+    this.ws.onopen = () => {
+      console.log('✅ WebSocket connected');
+      this.reconnectDelay = 1000; // reset delay after successful connect
 
-          // global listeners
-          this.globalListeners.forEach((cb) => cb(tag, value));
-        } catch (err) {
-          console.error("WS parse error:", err);
+      // resubscribe all previously subscribed tags
+      this.subscribedTags.forEach((tag) => {
+        this.ws.send(JSON.stringify({ action: 'subscribe', tag }));
+      });
+    };
+
+    this.ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        const { tag, value } = data;
+
+        if (this.listeners[tag]) {
+          this.listeners[tag].forEach((cb) => cb(value));
         }
-      };
+        this.globalListeners.forEach((cb) => cb(tag, value));
+      } catch (err) {
+        console.error('WS parse error:', err);
+      }
+    };
 
-      this.ws.onopen = () => console.log("✅ WebSocket connected");
-      this.ws.onclose = () => console.log("⚠️ WebSocket disconnected");
-      this.ws.onerror = (err) => console.error("WebSocket error:", err);
-    }
+    this.ws.onclose = () => {
+      console.log('⚠️ WebSocket disconnected');
+      if (this.shouldReconnect) {
+        setTimeout(() => {
+          this.reconnectDelay = Math.min(this.reconnectDelay * 1.5, this.maxReconnectDelay);
+          console.log(`🔄 Reconnecting WebSocket in ${this.reconnectDelay}ms...`);
+          this.connect();
+        }, this.reconnectDelay);
+      }
+    };
+
+    this.ws.onerror = (err) => {
+      console.error('WebSocket error:', err);
+      this.ws.close();
+    };
   }
 
   subscribe(tag, callback) {
+    this.subscribedTags.add(tag);
+
     if (!this.listeners[tag]) this.listeners[tag] = [];
-    if (callback) {
-      this.listeners[tag].push(callback);
-    }
+    if (callback) this.listeners[tag].push(callback);
 
-    const sendMessage = () => {
-      const msg = JSON.stringify({ action: "subscribe", tag });
-      console.log("➡️ Sending WS message:", msg);
-      this.ws.send(msg);
-    };
-
-    if (!this.ws) {
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) {
       this.connect();
-    }
-
-    if (this.ws.readyState === WebSocket.OPEN) {
-      sendMessage();
     } else {
-      this.ws.addEventListener("open", sendMessage, { once: true });
+      this.ws.send(JSON.stringify({ action: 'subscribe', tag }));
     }
   }
 
@@ -62,13 +74,12 @@ class WSClient {
     if (callback) {
       this.listeners[tag] = this.listeners[tag].filter((cb) => cb !== callback);
     }
-
+    this.subscribedTags.delete(tag);
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-      this.ws.send(JSON.stringify({ action: "unsubscribe", tag }));
+      this.ws.send(JSON.stringify({ action: 'unsubscribe', tag }));
     }
   }
 
-  // 🔹 Global update handler (used in ChartPage)
   onTagUpdate(callback) {
     this.globalListeners.push(callback);
   }

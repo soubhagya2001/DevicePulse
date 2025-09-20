@@ -6,16 +6,25 @@ class GraphRepository {
     this.db = db;
   }
 
-  async insertGraphConfig(userKey, graphType, tagsString, title, insertedBy ='admin') {
+  async insertGraphConfig(userKey, graphType, tagsString, title, insertedBy ='admin',showMinMax, minVaue, maxValue) {
     const query = `
       INSERT INTO LiveGraphs (
-        UserKey, graph_type, tags, title, InsertedBy
+        UserKey, graph_type, tags, title, InsertedBy, showminmax , minvalue, maxvalue
       )
-      VALUES ($1, $2, $3, $4, $5)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING livegraphkey, livegraphid
     `;
     
-    const values = [userKey, graphType, tagsString, title, insertedBy];
+    const values = [
+      userKey,
+      graphType,
+      tagsString,
+      title,
+      insertedBy,
+      showMinMax,
+      minVaue,
+      maxValue,
+    ];
 
     const result = await this.db.query(query, values);
 

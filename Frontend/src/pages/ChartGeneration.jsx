@@ -103,6 +103,9 @@ export default function ChartPage() {
                   graphType: graph.graph_type,
                   tags: graph.tags,
                   title: graph.title,
+                  showMinMax: graph.showminmax,
+                  minValue: graph.minvalue,
+                  maxValue: graph.maxvalue
                 },
                 data: [],
               }))

@@ -17,6 +17,7 @@ const SqlService = require("./services/sqlService");
 const GraphRepository = require("./repositories/graphRepository");
 const {fetchGraphConfig} = require("./services/graphService");
 console.log("[App] Initializing server components");
+const redisClient = require("./db/redisClient");
 
 const userRepository = new UserRepository(db);
 const userService = new UserService(userRepository);
@@ -68,7 +69,8 @@ const server = app.listen(port, () => {
 // })();
 
 // Generate values and store in Redis every 3 seconds
-setInterval(generateValueAndStoreInReddis, 3000);
+// setInterval(generateValueAndStoreInReddis, 3000);
+const redisClientObj = redisClient.getRedisClient();
 
 //test
 // graphRepo.fetchGraphConfigByUserKey(1);
