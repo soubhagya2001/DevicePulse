@@ -1,10 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate, Outlet,useLocation } from 'react-router-dom';
+import { useNavigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import {
-  FaUserCircle, FaCog, FaSignOutAlt,
-  FaChartBar, FaFileAlt, FaUsers,
-  FaBars, FaChevronLeft,FaHome 
+  FaUserCircle,
+  FaCog,
+  FaSignOutAlt,
+  FaChartBar,
+  FaFileAlt,
+  FaUsers,
+  FaBars,
+  FaChevronLeft,
+  FaHome,
 } from 'react-icons/fa';
 
 export const Sidebar = ({ collapsed, toggleSidebar }) => {
@@ -16,6 +22,7 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
     // { icon: <FaFileAlt />, label: 'Reports', path: '/reports' },
     // { icon: <FaUsers />, label: 'Users', path: '/users' },
     { icon: <FaFileAlt />, label: 'Chart Generation', path: '/chart-generation' },
+    { icon: <FaFileAlt />, label: 'Rag Chat', path: '/rag-chat' },
   ];
 
   return (
@@ -56,8 +63,6 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
   );
 };
 
-
-
 export const Topbar = ({ userName, onLogoutClick }) => {
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef();
@@ -65,14 +70,15 @@ export const Topbar = ({ userName, onLogoutClick }) => {
 
   // Map route paths to page names
   const pageTitles = {
-    "/home": "Home",
-    "/connect-mqtt": "Connect MQTT",
+    '/home': 'Home',
+    '/connect-mqtt': 'Connect MQTT',
     // "/reports": "Reports",
     // "/users": "Users",
-    "/chart-generation": "Chart Generation",
+    '/chart-generation': 'Chart Generation',
+    '/rag-chat': 'Rag Chat',
   };
 
-  const currentPage = pageTitles[location.pathname] || "Dashboard";
+  const currentPage = pageTitles[location.pathname] || 'Dashboard';
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -80,8 +86,8 @@ export const Topbar = ({ userName, onLogoutClick }) => {
         setShowMenu(false);
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   return (
@@ -95,7 +101,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
         onClick={() => setShowMenu(!showMenu)}
       >
         <FaUserCircle className="text-2xl text-gray-700" />
-        <span className="font-medium text-gray-700">{userName || "User"}</span>
+        <span className="font-medium text-gray-700">{userName || 'User'}</span>
       </div>
 
       {showMenu && (
@@ -105,7 +111,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
         >
           <button
             className="flex items-center w-full px-4 py-2 hover:bg-gray-100 text-left"
-            onClick={() => alert("Settings clicked")}
+            onClick={() => alert('Settings clicked')}
           >
             <FaCog className="mr-2" /> Settings
           </button>
@@ -150,7 +156,7 @@ const Layout = () => {
       <Sidebar collapsed={collapsed} toggleSidebar={() => setCollapsed(!collapsed)} />
       <div className="flex-1 flex flex-col">
         <Topbar userName={user?.name} onLogoutClick={handleLogout} />
-        <div className="max-w-full max-h-full overflow-auto">
+        <div className="flex-1 overflow-hidden">
           <Outlet />
         </div>
       </div>

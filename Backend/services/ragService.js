@@ -4,9 +4,9 @@ require('dotenv').config();
 const { processUrl } = require('../utils/scrapping/urlProcessor');
 const { queryChromaDB } = require('../repositories/queryProcessor');
 const { Gemini } = require('./aiService');
+const RagChatListRepository = require('../repositories/RagChatListRepository');
 
 class RagService {
-
   constructor(apiKey) {
     if (!apiKey) {
       throw new Error('GEMINI_API_KEY is required to initialize RagService.');
@@ -14,6 +14,7 @@ class RagService {
     this.gemini = new Gemini(apiKey);
     this.embeddingModel = process.env.GEMINI_EMBEDDING_MODEL;
     this.generationModel = 'gemini-2.5-flash';
+    this.ragChatListRepository = new RagChatListRepository();
   }
 
   /**
@@ -57,41 +58,69 @@ class RagService {
       console.error('Error in RagService.ask:', error.message);
       return 'Error generating AI response.';
     }
-    }
-    
-    async generateAIResponse(question, results, aiModel, modelName, systemPrompt, userPrompt) {
-  try {
-    // Step 1: Define default prompts (if not provided)
-    const defaultSystemPrompt =
-      'You are an AI support agent expert in providing support to users on behalf of a webpage. Given the context about page content, reply to the user accordingly.';
-    const defaultUserPrompt = 'Query: {question}\nURLs: {urls}\nRetrieved Context: {context}';
-
-    // Step 2: Format the user prompt
-    const urls = results.map((result) => result.url).join(', ');
-    const context = results.map((result) => result.text).join('\n');
-
-    const formattedUserPrompt = (userPrompt || defaultUserPrompt)
-      .replace('{question}', question)
-      .replace('{urls}', urls)
-      .replace('{context}', context);
-
-    // Step 3: Prepare the messages for the AI
-    const messages = [
-      { role: 'system', content: systemPrompt || defaultSystemPrompt },
-      { role: 'user', content: formattedUserPrompt },
-    ];
-
-    // Step 4: Call the AI model to generate a response
-    // Assuming the Gemini class has a `generateText` method
-    const aiResponse = await aiModel.generateText(messages, modelName);
-
-    // Step 5: Return the AI's response
-    return aiResponse;
-  } catch (error) {
-    console.error('Error generating AI response:', error.message);
-    throw error;
   }
-}
+
+  async generateAIResponse(question, results, aiModel, modelName, systemPrompt, userPrompt) {
+    try {
+      // Step 1: Define default prompts (if not provided)
+      const defaultSystemPrompt =
+        'You are an AI support agent expert in providing support to users on behalf of a webpage. Given the context about page content, reply to the user accordingly.';
+      const defaultUserPrompt = 'Query: {question}\nURLs: {urls}\nRetrieved Context: {context}';
+
+      // Step 2: Format the user prompt
+      const urls = results.map((result) => result.url).join(', ');
+      const context = results.map((result) => result.text).join('\n');
+
+      const formattedUserPrompt = (userPrompt || defaultUserPrompt)
+        .replace('{question}', question)
+        .replace('{urls}', urls)
+        .replace('{context}', context);
+
+      // Step 3: Prepare the messages for the AI
+      const messages = [
+        { role: 'system', content: systemPrompt || defaultSystemPrompt },
+        { role: 'user', content: formattedUserPrompt },
+      ];
+
+      // Step 4: Call the AI model to generate a response
+      // Assuming the Gemini class has a `generateText` method
+      const aiResponse = await aiModel.generateText(messages, modelName);
+
+      // Step 5: Return the AI's response
+      return aiResponse;
+    } catch (error) {
+      console.error('Error generating AI response:', error.message);
+      throw error;
+    }
+  }
+
+  async createChat(userId, chatName, insertedBy) {
+    return await this.ragChatListRepository.insertChat(userId, chatName, insertedBy);
+  }
+
+  async getActiveChatsByUser(userKey) {
+    return await this.ragChatListRepository.getChatsByUserKey(userKey);
+  }
+
+  async deleteChat(ragChatKey) {
+    const deleted = await this.ragChatListRepository.deleteChat(ragChatKey);
+    if (!deleted) {
+      throw new Error(`Chat with key ${ragChatKey} not found or already deleted.`);
+    }
+    return { success: true, message: 'Chat deleted successfully' };
+  }
+
+  async renameChat(ragChatKey, newChatName, modifiedBy) {
+    const updatedChat = await this.ragChatListRepository.updateChatName(
+      ragChatKey,
+      newChatName,
+      modifiedBy
+    );
+    if (!updatedChat) {
+      throw new Error(`Chat with key ${ragChatKey} not found.`);
+    }
+    return updatedChat;
+  }
 }
 
 module.exports = RagService;

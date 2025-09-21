@@ -1,6 +1,107 @@
 
 const API = 'http://localhost:3000/api';
 
+//RAG
+export async function addRagUrl(url) {
+  const res = await fetch(`${API}/rag/addRagUrl`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to load url: ${res.status}`);
+  }
+
+  try {
+    return await res.json();
+  } catch (err) {
+    const raw = await res.text();
+    console.error('Invalid JSON from backend:', raw);
+    throw new Error('Backend did not return valid JSON');
+  }
+}
+
+
+export async function createNewRagChat(chatName, userId , userKey) {
+  const res = await fetch(`${API}/rag/createNewChat`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      chatName: chatName,
+      userId: userId,
+      userKey: userKey,
+    }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Failed to create new Rag Chat: ${res.status}`);
+  }
+
+  return res.json();
+}
+
+export async function getActiveRagChats(userId) {
+  const res = await fetch(`${API}/rag/chats/${userId}`);
+  return res.json();
+}
+
+export async function deletRagChat(ragChatKey) {
+  try {
+    const res = await fetch(`${API}/rag/chats/${ragChatKey}`, {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!res.ok) throw new Error('Failed to delete Rag Chat');
+    return await res.json();
+  } catch (err) {
+    console.error('❌ Error deleting rag chat:', err);
+    throw err;
+  }
+}
+
+
+export async function updateRagChatDetails(ragChatKey) {
+  try {
+    const res = await fetch(`${API}/rag/chats/${ragChatKey}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    });
+
+    if (!res.ok) throw new Error('Failed to update Rag Chat');
+    return await res.json();
+  } catch (err) {
+    console.error('❌ Error updating rag chat:', err);
+    throw err;
+  }
+}
+
+
+export async function askRag(query) {
+   const res = await fetch(`${API}/rag/ask`, {
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+     },
+     body: JSON.stringify({
+       question: query,
+     }),
+   });
+
+   if (!res.ok) {
+     throw new Error(`Failed to load url: ${res.status}`);
+   }
+
+   return res.json();
+}
+
 //Tags
 export async function fetchTags() {
   const res = await fetch(`${API}/tags/getAllTags`);
