@@ -138,6 +138,53 @@ class RagChatListRepository {
       throw err;
     }
   }
+
+    //insert rag docs 
+  async insertDocument(
+    rag_chat_key,
+    isLinkStored = false,
+    link_url = null,
+    isActive = true,
+  ) {
+    const query = `
+      INSERT INTO rag_documents (rag_chat_key, islinkstored, link_url, isactive)
+      VALUES ($1, $2, $3, $4)
+      RETURNING *;
+    `;
+    const values = [rag_chat_key, isLinkStored, link_url, isActive];
+
+    try {
+      const result = await db.query(query, values);
+      return result.rows[0];
+    } catch (err) {
+      console.error('❌ Error inserting document:', err);
+      throw err;
+    }
+  }
+
+  // Fetch documents by rag_chat_key
+  async getDocumentsByChatKey(rag_chat_key) {
+    const query = `
+      SELECT 
+        rag_document_key,
+        rag_document_id,
+        rag_chat_key,
+        isLinkStored,
+        link_url,
+        isActive
+      FROM rag_documents
+      WHERE rag_chat_key = $1 AND isActive = true
+      ORDER BY rag_document_key ASC;
+    `;
+
+    try {
+      const result = await db.query(query, [rag_chat_key]);
+      return result.rows;
+    } catch (err) {
+      console.error('❌ Error fetching documents by chat key:', err);
+      throw err;
+    }
+  }
 }
 
 module.exports = RagChatListRepository;

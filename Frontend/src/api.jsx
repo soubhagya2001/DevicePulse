@@ -2,11 +2,11 @@
 const API = 'http://localhost:3000/api';
 
 //RAG
-export async function addRagUrl(url) {
+export async function addRagUrl(url, ragChatKey) {
   const res = await fetch(`${API}/rag/addRagUrl`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ url }),
+    body: JSON.stringify({ url, ragChatKey }),
   });
 
   if (!res.ok) {
@@ -105,6 +105,12 @@ export async function askRag(query,userId,selectedChatId,userName) {
    }
 
    return res.json();
+}
+
+//fetch rag docs 
+export async function getRagDocumentInfo(ragChatKey) {
+  const res = await fetch(`${API}/rag/chats/ragDocumentInfo/${ragChatKey}`);
+  return res.json();
 }
 
 //fetch user and chat list based chat messages 

@@ -7,13 +7,13 @@ const ragService = new RagService(process.env.GEMINI_API_KEY);
  * Controller to add a URL to ChromaDB.
  */
 async function addUrl(req, res) {
-  const { url } = req.body;
-  if (!url) {
+  const { url, ragChatKey } = req.body;
+  if (!url || !ragChatKey) {
     return res.status(400).json({ error: 'URL is required' });
   }
 
   try {
-    const { internalLinks, externalLinks } = await ragService.addUrl(url);
+    const { internalLinks, externalLinks } = await ragService.addUrl(url, ragChatKey);
     // res.json({
     //   message: 'URL processed and stored in ChromaDB',
     //   internalLinks,
@@ -104,7 +104,7 @@ async function deleteChat(req, res) {
   }
 }
 
-async function fetchChatMessages(req,res) {
+async function fetchChatMessages(req, res) {
   try {
     const userKey = req.params.userKey;
     const chatListKey = req.params.chatListKey;
@@ -114,11 +114,28 @@ async function fetchChatMessages(req,res) {
     }
 
     const result = await ragService.fetchChatMessages(userKey, chatListKey);
+    // console.log(result)
     res.status(200).json(result);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 }
+
+ //get rag document info
+  async function fetchRagDocumentInfo(req, res) {
+    try {
+      const ragChatKey = req.params.ragChatKey;
+
+      if (!ragChatKey) {
+        return res.status(400).json({ error: 'Rag chat key is missing' });
+      }
+
+      const result = await ragService.getDocumentInfo(ragChatKey);
+      res.status(200).json(result);
+    } catch (error) {
+      res.status(500).json({ error: error.message });
+    }
+  }
 
 module.exports = {
   addUrl,
@@ -128,4 +145,5 @@ module.exports = {
   deleteChat,
   createChat,
   fetchChatMessages,
+  fetchRagDocumentInfo,
 };

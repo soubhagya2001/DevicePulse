@@ -33,7 +33,7 @@ export default function ChatInput({
     setIsLoadingUrl(true);
 
     try {
-      const res = await addRagUrl(url);
+      const res = await addRagUrl(url, selectedChatId);
       if (res?.success) {
         setUrlAdded(url);
         setUrlProcessed(true);

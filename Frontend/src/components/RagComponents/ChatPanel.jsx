@@ -1,15 +1,53 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
+import { getChatMessagesbyUserKeyAndChatListkey } from '../../api';
 
-export default function ChatPanel({ messages, addMessage, selectedChatId, userId, userName }) {
+export default function ChatPanel({ selectedChatId, userId, userName }) {
   const scrollRef = useRef(null);
+  const [messages, setMessages] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
+
+  // Fetch old messages when a chat is selected
+  useEffect(() => {
+    async function fetchOldMessages() {
+      if (!selectedChatId || !userId) return;
+
+      try {
+        const data = await getChatMessagesbyUserKeyAndChatListkey(userId, selectedChatId);
+
+        // Map DB rows into chat messages
+        const formattedMessages = data.flatMap((msg) => [
+          {
+            sender: 'user',
+            text: msg.user_message,
+            time: new Date(msg.dateofinsertion).toLocaleTimeString(),
+          },
+          {
+            sender: 'ai',
+            text: msg.ai_message,
+            time: new Date(msg.dateofinsertion).toLocaleTimeString(),
+            isMarkdown: true,
+          },
+        ]);
+
+        setMessages(formattedMessages);
+      } catch (err) {
+        console.error('❌ Failed to fetch chat messages:', err);
+      }
+    }
+
+    fetchOldMessages();
+  }, [selectedChatId, userId]);
 
   // Scroll to bottom when messages or processing state change
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   }, [messages, isProcessing]);
+
+  const addMessage = (msg) => {
+    setMessages((prev) => [...prev, msg]);
+  };
 
   return (
     <div className="flex flex-col h-full">
@@ -58,8 +96,8 @@ export default function ChatPanel({ messages, addMessage, selectedChatId, userId
           addMessage={addMessage}
           isProcessing={isProcessing}
           setIsProcessing={setIsProcessing}
-          selectedChatId={selectedChatId} // pass selected chat
-          userId={userId} // pass current user ID
+          selectedChatId={selectedChatId}
+          userId={userId}
           userName={userName}
         />
       </div>

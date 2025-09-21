@@ -20,12 +20,14 @@ class RagService {
   /**
    * Processes a URL: scrapes, chunks, generates embeddings, and stores data in ChromaDB.
    */
-  async addUrl(url) {
+  async addUrl(url, ragChatKey) {
     try {
       const { internalLinks, externalLinks } = await processUrl(url);
       console.log('✅ URL processed and stored in ChromaDB');
       console.log('Internal links found:', internalLinks);
       console.log('External links found:', externalLinks);
+
+      this.insertRagDocsDetails(ragChatKey, true, url, true);
       return { internalLinks, externalLinks };
     } catch (err) {
       console.error('❌ Failed to process URL:', err.message);
@@ -137,8 +139,23 @@ class RagService {
   }
 
   //fetch user based chat messages
-  async fetchChatMessages(userKey,chatListKey) {
-    return await this.ragChatListRepository.getMessagesByUserKey(userKey,chatListKey);
+  async fetchChatMessages(userKey, chatListKey) {
+    return await this.ragChatListRepository.getMessagesByUserKey(userKey, chatListKey);
+  }
+
+  //rag docs
+  async insertRagDocsDetails(ragChatKey, isLinkStored, linkUrl, isActive) {
+    console.log(isLinkStored === true);
+    return await this.ragChatListRepository.insertDocument(
+      ragChatKey,
+      isLinkStored,
+      linkUrl,
+      isActive
+    );
+  }
+
+  async getDocumentInfo(chatKey) {
+    return await this.ragChatListRepository.getDocumentsByChatKey(chatKey);
   }
 }
 

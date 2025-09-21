@@ -134,7 +134,7 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
             className={`relative p-3 border rounded cursor-pointer flex justify-between items-center transition-colors
               ${
                 selectedChatId === chat.id
-                  ? 'bg-green-700 border-green-500'
+                  ? 'border-green-500'
                   : 'border-gray-700 hover:bg-gray-700'
               }
             `}

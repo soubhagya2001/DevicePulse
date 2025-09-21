@@ -221,14 +221,14 @@ export default function ChartPage() {
           )}
         </div>
         {/* Generate button */}
-        <div className="p-4">
+        {/* <div className="p-4">
           <button
             onClick={handleGenerateGraph}
             className="px-6 py-2 bg-green-500 text-white font-semibold rounded-lg shadow hover:bg-green-600"
           >
             Generate Graph
           </button>
-        </div>
+        </div> */}
       </div>
       {selectedTags.length > 0 && (
         <ChatPanel
