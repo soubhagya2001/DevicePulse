@@ -24,7 +24,7 @@ export async function addRagUrl(url) {
 
 
 export async function createNewRagChat(chatName, userId , userKey) {
-  const res = await fetch(`${API}/rag/createNewChat`, {
+  const res = await fetch(`${API}/rag/chats/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -32,7 +32,7 @@ export async function createNewRagChat(chatName, userId , userKey) {
     body: JSON.stringify({
       chatName: chatName,
       userId: userId,
-      userKey: userKey,
+      insertedBy: userKey,
     }),
   });
 
@@ -66,25 +66,27 @@ export async function deletRagChat(ragChatKey) {
 }
 
 
-export async function updateRagChatDetails(ragChatKey) {
-  try {
-    const res = await fetch(`${API}/rag/chats/${ragChatKey}`, {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+export async function updateRagChatDetails(ragChatKey, chatName, modifiedBy) {
+  const res = await fetch(`${API}/rag/chats/${ragChatKey}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      newChatName: chatName,
+      modifiedBy: modifiedBy,
+    }),
+  });
 
-    if (!res.ok) throw new Error('Failed to update Rag Chat');
-    return await res.json();
-  } catch (err) {
-    console.error('❌ Error updating rag chat:', err);
-    throw err;
+  if (!res.ok) {
+    throw new Error(`Failed to create new Rag Chat: ${res.status}`);
   }
+
+  return res.json();
 }
 
 
-export async function askRag(query) {
+export async function askRag(query,userId,selectedChatId,userName) {
    const res = await fetch(`${API}/rag/ask`, {
      method: 'POST',
      headers: {
@@ -92,6 +94,9 @@ export async function askRag(query) {
      },
      body: JSON.stringify({
        question: query,
+       userId: userId,
+       selectedChatId: selectedChatId,
+       userName: userName
      }),
    });
 
@@ -100,6 +105,12 @@ export async function askRag(query) {
    }
 
    return res.json();
+}
+
+//fetch user and chat list based chat messages 
+export async function getChatMessagesbyUserKeyAndChatListkey(userKey,chatListKey) {
+  const res = await fetch(`${API}/rag/chats/fetchChatMessages/${userKey}/${chatListKey}`);
+  return res.json();
 }
 
 //Tags

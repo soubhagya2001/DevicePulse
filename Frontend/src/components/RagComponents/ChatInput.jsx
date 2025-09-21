@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import { addRagUrl, askRag } from '../../api';
 
-export default function ChatInput({ addMessage, isProcessing, setIsProcessing }) {
+export default function ChatInput({
+  addMessage,
+  isProcessing,
+  setIsProcessing,
+  selectedChatId,
+  userId,
+  userName
+}) {
   const [text, setText] = useState('');
   const [showUrlBox, setShowUrlBox] = useState(false);
   const [url, setUrl] = useState('');
@@ -45,14 +52,16 @@ export default function ChatInput({ addMessage, isProcessing, setIsProcessing })
   };
 
   const handleSend = async () => {
-    if (!text.trim() || !urlAdded || isProcessing) return;
+    if (!text.trim() || !urlAdded || !selectedChatId || !userId || isProcessing) return;
 
+    // Add user message locally
     addMessage({ sender: 'user', text, time: new Date().toLocaleTimeString() });
     setText('');
     setIsProcessing(true);
 
     try {
-      const res = await askRag(text);
+      // Send message to backend with selectedChatId and userId
+      const res = await askRag(text, userId, selectedChatId, userName);
       addMessage({
         sender: 'ai',
         text: res?.answer || 'No response from AI.',
@@ -138,15 +147,15 @@ export default function ChatInput({ addMessage, isProcessing, setIsProcessing })
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={urlAdded ? 'Type your message...' : 'Load a website before chatting'}
-          disabled={!urlAdded || isProcessing || isLoadingUrl}
+          disabled={!urlAdded || !selectedChatId || isProcessing || isLoadingUrl}
           className="flex-1 border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm disabled:opacity-50"
         />
 
         <button
           onClick={handleSend}
-          disabled={!urlAdded || isProcessing || isLoadingUrl}
+          disabled={!urlAdded || !selectedChatId || !userId || isProcessing || isLoadingUrl}
           className={`px-4 py-2 rounded-lg text-white shadow-sm transition-colors ${
-            !urlAdded || isProcessing || isLoadingUrl
+            !urlAdded || !selectedChatId || !userId || isProcessing || isLoadingUrl
               ? 'bg-gray-400 cursor-not-allowed'
               : 'bg-blue-500 hover:bg-blue-600'
           }`}

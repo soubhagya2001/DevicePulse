@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
 
-export default function ChatPanel({ messages, addMessage }) {
+export default function ChatPanel({ messages, addMessage, selectedChatId, userId, userName }) {
   const scrollRef = useRef(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
@@ -58,6 +58,9 @@ export default function ChatPanel({ messages, addMessage }) {
           addMessage={addMessage}
           isProcessing={isProcessing}
           setIsProcessing={setIsProcessing}
+          selectedChatId={selectedChatId} // pass selected chat
+          userId={userId} // pass current user ID
+          userName={userName}
         />
       </div>
     </div>

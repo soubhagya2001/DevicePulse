@@ -8,6 +8,7 @@ const {
   renameChat,
   deleteChat,
   createChat,
+  fetchChatMessages,
 } = require('../controllers/ragController');
 
 // Route to process and store a URL
@@ -20,5 +21,6 @@ router.post('/chats', createChat); // Create new chat
 router.get('/chats/:userId', getActiveChats); // Get active chats by user ID
 router.put('/chats/:ragChatKey', renameChat); // Rename a chat
 router.delete('/chats/:ragChatKey', deleteChat); // Soft delete a chat
+router.get('/chats/fetchChatMessages/:userKey/:chatListKey', fetchChatMessages);
 
 module.exports = router;

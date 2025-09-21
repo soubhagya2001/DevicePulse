@@ -4,7 +4,7 @@ require('dotenv').config();
 const { processUrl } = require('../utils/scrapping/urlProcessor');
 const { queryChromaDB } = require('../repositories/queryProcessor');
 const { Gemini } = require('./aiService');
-const RagChatListRepository = require('../repositories/RagChatListRepository');
+const RagChatListRepository = require('../repositories/ragrepository');
 
 class RagService {
   constructor(apiKey) {
@@ -36,7 +36,7 @@ class RagService {
   /**
    * Asks a question using ChromaDB retrieval and AI generation.
    */
-  async ask(question, limit = 5) {
+  async ask(question, userKey, selectedChatKey, userName, limit = 5) {
     try {
       // Step 1: Query ChromaDB
       const results = await queryChromaDB(question, limit, this.gemini, this.embeddingModel);
@@ -52,6 +52,9 @@ class RagService {
         this.gemini,
         this.generationModel
       );
+
+      // console.log(`Question : ${question}, answer : ${aiAnswer}`);
+      this.insertChatMessages(userKey, question, aiAnswer, selectedChatKey, userName);
 
       return aiAnswer;
     } catch (error) {
@@ -120,6 +123,22 @@ class RagService {
       throw new Error(`Chat with key ${ragChatKey} not found.`);
     }
     return updatedChat;
+  }
+
+  //chat messagese
+  async insertChatMessages(userKey, userMessage, aiMessage, chatListKey, insertedBy) {
+    return await this.ragChatListRepository.insertChatMessage(
+      userKey,
+      userMessage,
+      aiMessage,
+      chatListKey,
+      insertedBy
+    );
+  }
+
+  //fetch user based chat messages
+  async fetchChatMessages(userKey,chatListKey) {
+    return await this.ragChatListRepository.getMessagesByUserKey(userKey,chatListKey);
   }
 }
 
