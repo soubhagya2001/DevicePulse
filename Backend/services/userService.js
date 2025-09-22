@@ -26,6 +26,7 @@ class UserService {
     console.log("[UserService] Authenticating via face");
     const unknownEncoding = await this.extractFaceEncoding(imageFile);
     const knownUsers = await this.userRepository.getAllFaceEncodings();
+    console.log(`known users : ${knownUsers}`)
 
     const knownEncodings = knownUsers.map((row) => row.face_encoding);
     const userIds = knownUsers.map((row) => row.id);
@@ -41,6 +42,8 @@ class UserService {
         unknownEncoding: unknownEncoding,
       }
     );
+
+    console.log(`compare respomse : ${compareResponse}`)
 
     const matchedUser = compareResponse.data.matchedUser;
     const distance = compareResponse.data.distance;
@@ -69,11 +72,15 @@ class UserService {
     const formData = new FormData();
     formData.append("image", fs.createReadStream(imageFile.path));
 
+    // console.log(`formdata : ${formData}`)
+    console.log(`${this.pythonServiceUrl}/extract-encoding`)
     const response = await axios.post(
       `${this.pythonServiceUrl}/extract-encoding`,
       formData,
       { headers: formData.getHeaders() }
     );
+
+    console.log(`Response : ${response}`)
     return response.data.encoding;
   }
 }

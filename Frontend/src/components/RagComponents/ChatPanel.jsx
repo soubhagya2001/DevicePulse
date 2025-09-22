@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ChatMessage from './ChatMessage';
 import ChatInput from './ChatInput';
-import { getChatMessagesbyUserKeyAndChatListkey } from '../../api';
+import { getChatMessagesbyUserKeyAndChatListkey, getRagDocumentInfo } from '../../api';
 
 export default function ChatPanel({ selectedChatId, userId, userName }) {
   const scrollRef = useRef(null);
   const [messages, setMessages] = useState([]);
   const [isProcessing, setIsProcessing] = useState(false);
+  const [urlAdded, setUrlAdded] = useState(null); // ✅ added here
 
   // Fetch old messages when a chat is selected
   useEffect(() => {
@@ -16,7 +17,6 @@ export default function ChatPanel({ selectedChatId, userId, userName }) {
       try {
         const data = await getChatMessagesbyUserKeyAndChatListkey(userId, selectedChatId);
 
-        // Map DB rows into chat messages
         const formattedMessages = data.flatMap((msg) => [
           {
             sender: 'user',
@@ -39,6 +39,26 @@ export default function ChatPanel({ selectedChatId, userId, userName }) {
 
     fetchOldMessages();
   }, [selectedChatId, userId]);
+
+  // ✅ Fetch RAG document info (for preloaded URL)
+  useEffect(() => {
+    async function fetchDocumentInfo() {
+      if (!selectedChatId) return;
+
+      try {
+        const docs = await getRagDocumentInfo(selectedChatId);
+        if (docs && docs.length > 0 && docs[0].isactive && docs[0].link_url) {
+          setUrlAdded(docs[0].link_url);
+        } else {
+          setUrlAdded(null);
+        }
+      } catch (err) {
+        console.error('❌ Failed to fetch rag document info:', err);
+      }
+    }
+
+    fetchDocumentInfo();
+  }, [selectedChatId]);
 
   // Scroll to bottom when messages or processing state change
   useEffect(() => {
@@ -99,6 +119,8 @@ export default function ChatPanel({ selectedChatId, userId, userName }) {
           selectedChatId={selectedChatId}
           userId={userId}
           userName={userName}
+          urlAdded={urlAdded} // ✅ pass url state
+          setUrlAdded={setUrlAdded} // ✅ allow ChatInput to update it
         />
       </div>
     </div>

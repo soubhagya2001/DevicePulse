@@ -15,18 +15,26 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
       try {
         const data = await getActiveRagChats(user?.id);
 
-        const formattedChats = data.map((chat) => ({
-          id: chat.rag_chat_key,
-          name: chat.chatname,
-          time: chat.dateofinsertion
-            ? format(new Date(chat.dateofinsertion), 'MM-dd HH:mm:ss')
-            : 'Unknown',
-        }));
-        setChats(formattedChats);
+        if (data && data.length > 0) {
+          // ✅ Sort descending by rag_chat_key
+          const sortedData = [...data].sort((a, b) => b.rag_chat_key - a.rag_chat_key);
 
-        // Optionally select first chat by default
-        if (formattedChats.length && !selectedChatId) {
-          setSelectedChatId(formattedChats[0].id);
+          const formattedChats = sortedData.map((chat) => ({
+            id: chat.rag_chat_key,
+            name: chat.chatname,
+            time: chat.dateofinsertion
+              ? format(new Date(chat.dateofinsertion), 'MM-dd HH:mm:ss')
+              : 'Unknown',
+          }));
+
+          setChats(formattedChats);
+
+          // Optionally select first chat by default
+          if (!selectedChatId) {
+            setSelectedChatId(formattedChats[0].id);
+          }
+        } else {
+          setChats([]);
         }
       } catch (err) {
         console.error('❌ Failed to load chats:', err);

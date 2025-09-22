@@ -7,13 +7,13 @@ export default function ChatInput({
   setIsProcessing,
   selectedChatId,
   userId,
-  userName
+  userName,
+  urlAdded,
+  setUrlAdded, // ✅ comes from ChatPanel
 }) {
   const [text, setText] = useState('');
   const [showUrlBox, setShowUrlBox] = useState(false);
   const [url, setUrl] = useState('');
-  const [urlAdded, setUrlAdded] = useState(null);
-  const [urlProcessed, setUrlProcessed] = useState(false);
   const [isLoadingUrl, setIsLoadingUrl] = useState(false);
 
   const validateUrl = (url) => {
@@ -35,16 +35,13 @@ export default function ChatInput({
     try {
       const res = await addRagUrl(url, selectedChatId);
       if (res?.success) {
-        setUrlAdded(url);
-        setUrlProcessed(true);
+        setUrlAdded(url); // ✅ update parent state
         setShowUrlBox(false);
       } else {
         alert(res?.message || 'Failed to process URL.');
-        setUrlProcessed(false);
       }
     } catch (err) {
       alert(err.message || 'Failed to process URL. Please try again.');
-      setUrlProcessed(false);
     } finally {
       setIsLoadingUrl(false);
       setUrl('');
@@ -54,13 +51,11 @@ export default function ChatInput({
   const handleSend = async () => {
     if (!text.trim() || !urlAdded || !selectedChatId || !userId || isProcessing) return;
 
-    // Add user message locally
     addMessage({ sender: 'user', text, time: new Date().toLocaleTimeString() });
     setText('');
     setIsProcessing(true);
 
     try {
-      // Send message to backend with selectedChatId and userId
       const res = await askRag(text, userId, selectedChatId, userName);
       addMessage({
         sender: 'ai',
