@@ -48,7 +48,7 @@ class WsRedisServer {
         console.log(tag, "clients:", clients.size);
       }
     } catch (err) {
-      console.error("WS message parse error:", err);
+      console.error("❌ Error handling WS message:", err);
     }
   }
 

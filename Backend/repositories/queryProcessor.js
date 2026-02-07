@@ -11,7 +11,7 @@ const vectorStore = new VectorStore();
  * @param {number} limit - The number of results to return.
  * @returns {Promise<Array<{ id: string, text: string, metadata: object, score: number }>>} - The relevant data.
  */
-async function queryChromaDB(question, limit = 5, aiObject, model) {
+async function queryChromaDB(question, limit = 5, aiObject, model, ragChatKey) {
   try {
     // Step 1: Generate embedding for the user question
     const questionEmbedding = await aiObject.generateEmbedding(question, model);
@@ -19,12 +19,18 @@ async function queryChromaDB(question, limit = 5, aiObject, model) {
     // Step 2: Initialize ChromaDB collection
     await vectorStore.initialize();
 
-    // Step 3: Query ChromaDB for relevant documents
-    const results = await vectorStore.collection.query({
+    // Step 3: Query ChromaDB for relevant documents with ragChatKey filter
+    const queryParams = {
       queryEmbeddings: [questionEmbedding],
-      nResults: limit, // Number of results to return
-      include: ['metadatas', 'distances'], // Include metadata and distances
-    });
+      nResults: limit,
+      include: ['metadatas', 'distances'],
+    };
+
+    if (ragChatKey) {
+      queryParams.where = { ragChatKey: ragChatKey.toString() };
+    }
+
+    const results = await vectorStore.collection.query(queryParams);
 
     // Step 4: Format and return the results
     const formattedResults = results.ids[0].map((id, index) => ({

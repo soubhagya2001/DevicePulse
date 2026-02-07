@@ -54,7 +54,7 @@ function chunkTextByBytes(text, maxBytes = 30000) {
 }
 
 
-async function processUrl(url) {
+async function processUrl(url, ragChatKey) {
   const processedUrls = new Set(); // Track processed URLs
 
   try {
@@ -67,7 +67,7 @@ async function processUrl(url) {
     const { internalLinks, externalLinks } = scraper.extractAllLinks(html, baseUrl);
 
     // Step 3: Process the main URL (chunk, embed, and store)
-    await processAndStoreData(url, head, body);
+    await processAndStoreData(url, head, body, ragChatKey);
     processedUrls.add(normalizeUrl(url)); // Mark the main URL as processed
 
     // Step 4: Process each internal link
@@ -83,7 +83,7 @@ async function processUrl(url) {
       try {
         const linkHtml = await scraper.fetchHTML(link);
         const { head: linkHead, body: linkBody } = scraper.extractContent(linkHtml);
-        await processAndStoreData(link, linkHead, linkBody);
+        await processAndStoreData(link, linkHead, linkBody, ragChatKey);
         processedUrls.add(normalizedLink); // Mark the link as processed
       } catch (error) {
         console.error(`Failed to process ${link}:`, error.message);
@@ -99,7 +99,7 @@ async function processUrl(url) {
 }
 
 
-async function processAndStoreData(url, head, body) {
+async function processAndStoreData(url, head, body, ragChatKey) {
   // Step 1: Clean HTML and chunk the body content by bytes
   const cleanedBody = cleanHTML(body);
   const chunks = chunkTextByBytes(cleanedBody, 30000);
@@ -116,20 +116,21 @@ async function processAndStoreData(url, head, body) {
   }
 
   // Step 3: Generate IDs for each chunk
-  const ids = chunks.map((_, index) => generateChunkId(url, index));
+  const ids = chunks.map((_, index) => generateChunkId(url, index, ragChatKey));
 
   // Step 4: Prepare metadata for each chunk
   const metadatas = chunks.map((chunk) => ({
     text: chunk,
     url,
     head,
+    ragChatKey: ragChatKey.toString(), // Store ragChatKey in metadata
   }));
 
   // Step 5: Store chunks in ChromaDB
   await vectorStore.initialize();
   await vectorStore.addDocuments(ids, embeddings, metadatas);
 
-  console.log(`Data processed and stored for URL: ${url}`);
+  console.log(`Data processed and stored for URL: ${url} in chat: ${ragChatKey}`);
 }
 
 module.exports = { processUrl };

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { fetchTags, fetchChart, fetchLiveGraph, fetchGraphGenerationChats} from "../api";
+import { fetchTags, fetchChart, fetchLiveGraph, fetchGraphGenerationChats } from "../api";
 import wsClient from "../utils/wsClient";
 import TagSelector from "../components/TagSelector";
 import ChatPanel from "../components/ChatPanel";
@@ -23,10 +23,10 @@ export default function ChartPage() {
       if (!user?.id) return;
       try {
         const chats = await fetchGraphGenerationChats(user.id);
-  
+
         // sort by chat_key ascending
         const sorted = chats.sort((a, b) => a.chat_key - b.chat_key);
-  
+
         // map DB rows → UI messages
         const formatted = [];
         sorted.forEach(chat => {
@@ -36,7 +36,7 @@ export default function ChartPage() {
             text: chat.user_message,
             tags: [], // TODO: populate if stored in DB
           });
-  
+
           // always push AI response, with fallback text
           formatted.push({
             sender: "ai",
@@ -46,16 +46,16 @@ export default function ChartPage() {
                 : "No message from AI",
           });
         });
-  
+
         setMessages(formatted);
       } catch (err) {
         console.error("❌ Failed to fetch chats:", err);
       }
     };
-  
+
     loadChats();
   }, [user?.id]);
-  
+
 
   // init
   useEffect(() => {
@@ -65,21 +65,30 @@ export default function ChartPage() {
     wsClient.onTagUpdate((tag, value) => {
       setAllCharts((prevCharts) =>
         prevCharts.map((chart) => {
-          if (chart.config.tags.includes(tag)) {
+          // Case-insensitive tag matching
+          const matchedTag = chart.config.tags.find(
+            (t) => t.toLowerCase() === tag.toLowerCase()
+          );
+
+          if (matchedTag) {
             const now = new Date();
             const timestamp = now.toLocaleTimeString("en-US", { hour12: false });
             const lastPoint = chart.data[chart.data.length - 1];
+
+            const numericValue = Number(value);
+            // If it's not a number, use the raw value (for string-based charts like pie labels)
+            const finalValue = isNaN(numericValue) ? value : numericValue;
 
             let newData;
             if (lastPoint && lastPoint.name === timestamp) {
               newData = [
                 ...chart.data.slice(0, -1),
-                { ...lastPoint, [tag]: Number(value) },
+                { ...lastPoint, [matchedTag]: finalValue },
               ];
             } else {
               newData = [
                 ...chart.data.slice(-19),
-                { name: timestamp, [tag]: Number(value) },
+                { name: timestamp, [matchedTag]: finalValue },
               ];
             }
             return { ...chart, data: newData };
@@ -127,9 +136,9 @@ export default function ChartPage() {
       }
     };
     fetchUserGraphs();
-  }, [user]);
+  }, [user, subscribedTags]);
 
-  const handleGenerateGraph = async () => {
+  const _handleGenerateGraph = async () => {
     try {
       const config = await fetchChart();
       console.log(`Config in handle generate graph : `, config);
@@ -161,7 +170,7 @@ export default function ChartPage() {
       console.log("📊 Config from AI:", JSON.stringify(config));
       setIsAiThinking(false);
       setMessages((prev) => [...prev, { text: config?.msg || "Chart created!", sender: "ai" }]);
-      const newChart = { id: config?.id  || Date.now(), config, data: [] };
+      const newChart = { id: config?.id || Date.now(), config, data: [] };
       setAllCharts((prev) => [...prev, newChart]);
       config.tags.forEach((tag) => {
         if (!subscribedTags.has(tag)) {
@@ -232,15 +241,15 @@ export default function ChartPage() {
       </div>
       {selectedTags.length > 0 && (
         <ChatPanel
-        messages={messages}
-        input={input}
-        setInput={setInput}
-        sendMessage={sendMessage}
-        selectedTags={selectedTags}
-        onReselectTags={handleReselectTags}
-        isAiThinking={isAiThinking}
-      />
-      
+          messages={messages}
+          input={input}
+          setInput={setInput}
+          sendMessage={sendMessage}
+          selectedTags={selectedTags}
+          onReselectTags={handleReselectTags}
+          isAiThinking={isAiThinking}
+        />
+
       )}
     </div>
   );

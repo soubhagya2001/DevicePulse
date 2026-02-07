@@ -13,7 +13,7 @@ class RagService {
     }
     this.gemini = new Gemini(apiKey);
     this.embeddingModel = process.env.GEMINI_EMBEDDING_MODEL;
-    this.generationModel = 'gemini-2.5-flash';
+    this.generationModel = process.env.GEMINI_TEXT_GENERATE_MODEL || 'gemini-2.5-flash';
     this.ragChatListRepository = new RagChatListRepository();
   }
 
@@ -22,7 +22,7 @@ class RagService {
    */
   async addUrl(url, ragChatKey) {
     try {
-      const { internalLinks, externalLinks } = await processUrl(url);
+      const { internalLinks, externalLinks } = await processUrl(url, ragChatKey);
       console.log('✅ URL processed and stored in ChromaDB');
       console.log('Internal links found:', internalLinks);
       console.log('External links found:', externalLinks);
@@ -40,8 +40,8 @@ class RagService {
    */
   async ask(question, userKey, selectedChatKey, userName, limit = 5) {
     try {
-      // Step 1: Query ChromaDB
-      const results = await queryChromaDB(question, limit, this.gemini, this.embeddingModel);
+      // Step 1: Query ChromaDB with chat-specific filter
+      const results = await queryChromaDB(question, limit, this.gemini, this.embeddingModel, selectedChatKey);
 
       if (!results || results.length === 0) {
         return 'No relevant information found in the database.';

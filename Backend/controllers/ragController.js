@@ -7,23 +7,29 @@ const ragService = new RagService(process.env.GEMINI_API_KEY);
  * Controller to add a URL to ChromaDB.
  */
 async function addUrl(req, res) {
-  const { url, ragChatKey } = req.body;
-  if (!url || !ragChatKey) {
-    return res.status(400).json({ error: 'URL is required' });
+  const { url, urls, ragChatKey } = req.body;
+  if (!url && (!urls || !Array.isArray(urls))) {
+    return res.status(400).json({ error: 'URL or URLs array is required' });
+  }
+  if (!ragChatKey) {
+    return res.status(400).json({ error: 'ragChatKey is required' });
   }
 
   try {
-    const { internalLinks, externalLinks } = await ragService.addUrl(url, ragChatKey);
-    // res.json({
-    //   message: 'URL processed and stored in ChromaDB',
-    //   internalLinks,
-    //   externalLinks,
-    // });
-    if (internalLinks.length > 0 || externalLinks.length > 0) {
-      res.json({ success: true, message: 'URL processed' });
-    } else {
-      res.json({ success: false, message: 'Processing failed' });
+    const urlList = urls || [url];
+    const results = [];
+
+    for (const link of urlList) {
+      const { internalLinks, externalLinks } = await ragService.addUrl(link, ragChatKey);
+      results.push({ url: link, success: internalLinks.length > 0 || externalLinks.length > 0 });
     }
+
+    const allSuccessful = results.every((r) => r.success);
+    res.json({
+      success: allSuccessful,
+      results,
+      message: allSuccessful ? 'All URLs processed' : 'Some URLs failed to process',
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -121,21 +127,21 @@ async function fetchChatMessages(req, res) {
   }
 }
 
- //get rag document info
-  async function fetchRagDocumentInfo(req, res) {
-    try {
-      const ragChatKey = req.params.ragChatKey;
+//get rag document info
+async function fetchRagDocumentInfo(req, res) {
+  try {
+    const ragChatKey = req.params.ragChatKey;
 
-      if (!ragChatKey) {
-        return res.status(400).json({ error: 'Rag chat key is missing' });
-      }
-
-      const result = await ragService.getDocumentInfo(ragChatKey);
-      res.status(200).json(result);
-    } catch (error) {
-      res.status(500).json({ error: error.message });
+    if (!ragChatKey) {
+      return res.status(400).json({ error: 'Rag chat key is missing' });
     }
+
+    const result = await ragService.getDocumentInfo(ragChatKey);
+    res.status(200).json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
+}
 
 module.exports = {
   addUrl,
