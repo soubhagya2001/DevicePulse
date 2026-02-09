@@ -12,9 +12,11 @@ const mqttRoutes = require("./routes/mqttRoutes");
 const tagRoutes = require("./routes/tagRoutes");
 const graphRoutes = require("./routes/graphRoutes");
 const ragRoutes = require("./routes/ragRoutes");
+const modbusRoutes = require("./routes/modbusRoutes");
+const alertRoutes = require("./routes/alertRoutes");
 const { generateValueAndStoreInReddis } = require("./utils/dataGenerator");
 const wsRedisServer = require("./connections/wsServer");
-const {fetchGraphConfig} = require("./services/graphService");
+const { fetchGraphConfig } = require("./services/graphService");
 console.log("[App] Initializing server components");
 const redisClient = require("./db/redisClient");
 
@@ -29,7 +31,7 @@ app.use(express.json());
 
 // 🌐 Allow all CORS origins
 app.use(cors({
-  origin: '*', 
+  origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type'],
 }));
@@ -40,12 +42,26 @@ app.use(morgan("dev"));
 app.use("/api/users", userRoutes(userController));
 app.use("/api/mqtt", mqttRoutes);
 app.use("/api/tags", tagRoutes);
-app.use("/api/chart",graphRoutes);
+app.use("/api/chart", graphRoutes);
 app.use('/api/rag', ragRoutes);
+app.use("/api/modbus", modbusRoutes);
+app.use("/api/alerts", alertRoutes);
 
 
 //start ws connection
 wsRedisServer.init()
+
+// Initialize MQTT Manager to handle active broker connections
+const mqttManager = require("./mqtt/mqttManager");
+mqttManager.init();
+
+// Initialize Modbus Manager
+const modbusManager = require("./mqtt/modbusManager");
+modbusManager.init();
+
+// Initialize Alert Monitoring
+const alertService = require("./services/alertService");
+setInterval(() => alertService.checkAllAlerts(), 2000); // Check every 5 seconds
 
 const port = process.env.PORT || 3000;
 const server = app.listen(port, () => {

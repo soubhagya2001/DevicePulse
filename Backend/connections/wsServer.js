@@ -11,6 +11,9 @@ class WsRedisServer {
 
     // tag -> Redis subscriber
     this.tagSubscribers = new Map();
+
+    // userId -> Set of WS clients
+    this.userClients = new Map();
   }
 
   async init() {
@@ -40,6 +43,10 @@ class WsRedisServer {
 
       if (data.action === "unsubscribe" && data.tag) {
         await this.unsubscribeClientFromTag(ws, data.tag);
+      }
+
+      if (data.action === "identify" && data.userId) {
+        this.identifyClient(ws, data.userId);
       }
 
       // Debug: print all tags and number of subscribers
@@ -101,6 +108,35 @@ class WsRedisServer {
     // Remove this client from all subscribed tags
     for (const tag of ws.tags) {
       await this.unsubscribeClientFromTag(ws, tag);
+    }
+
+    // Remove from user mapping
+    if (ws.userId) {
+      const clients = this.userClients.get(ws.userId);
+      if (clients) {
+        clients.delete(ws);
+        if (clients.size === 0) this.userClients.delete(ws.userId);
+      }
+    }
+  }
+
+  identifyClient(ws, userId) {
+    ws.userId = userId.toString();
+    if (!this.userClients.has(userId.toString())) {
+      this.userClients.set(userId.toString(), new Set());
+    }
+    this.userClients.get(userId.toString()).add(ws);
+    console.log(`[WS] Client identified as user ${userId}`);
+  }
+
+  sendToUser(userId, data) {
+    const clients = this.userClients.get(userId.toString());
+    if (clients) {
+      clients.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify(data));
+        }
+      });
     }
   }
 }

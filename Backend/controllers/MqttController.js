@@ -27,12 +27,12 @@ class MqttController {
         return res.status(400).json({ error: "Invalid broker details or topics" });
       }
 
-      const connectionId = await this.mqttService.connectAndSaveBroker(userId, brokerDetails);
-      if(!connectionId?.success){
-        res.json({ message: "Broker connection failed", connectionId,success:connectionId.success });
+      const result = await this.mqttService.connectAndSaveBroker(userId, brokerDetails);
+      if (!result.success) {
+        return res.json({ message: "Broker connection failed", ...result });
       }
-      console.log(connectionId);
-      res.json({ message: "Broker connected successfully", connectionId });
+      console.log(result);
+      res.json({ message: "Broker connected successfully", ...result });
     } catch (error) {
       console.error("[MqttController] connectBroker error:", error.message);
       res.status(500).json({ error: error.message });
@@ -52,13 +52,13 @@ class MqttController {
     }
   }
 
-  async deleteBroker(req,res){
-    try{
+  async deleteBroker(req, res) {
+    try {
       const conId = req.params.id;
       console.log(conId);
       const deleted = await this.mqttService.deleteBrokerById(conId);
       res.json(deleted);
-    }catch(error){
+    } catch (error) {
       console.error("[MqttController] deleteBroker error:", error.message)
       res.status(500).json({ error: error.message });
     }

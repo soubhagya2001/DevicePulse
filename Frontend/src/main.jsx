@@ -12,11 +12,13 @@ import Signup from './pages/Signup';
 import Login from './pages/Login';
 import Home from './pages/Home';
 import ConnectMQTT from './pages/ConnectMQTT';
+import ModbusConnection from './pages/ModbusConnection';
 import ChartGeneration from './pages/ChartGeneration';
 import RagChatPage from './pages/RagChat';
 import Layout from './components/Layout';
+import UserAlertsPage from './pages/UserAlertsPage';
 
-import { AuthProvider } from './context/AuthContext'; 
+import { AuthProvider } from './context/AuthContext';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
@@ -31,8 +33,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route element={<Layout />}>
             <Route path="/home" element={<Home />} />
             <Route path="/connect-mqtt" element={<ConnectMQTT />} />
+            <Route path="/connect-modbus" element={<ModbusConnection />} />
             <Route path="/chart-generation" element={<ChartGeneration />} />
             <Route path="/rag-chat" element={<RagChatPage />} />
+            <Route path="/user-alerts" element={<UserAlertsPage />} />
           </Route>
         </Routes>
       </Router>

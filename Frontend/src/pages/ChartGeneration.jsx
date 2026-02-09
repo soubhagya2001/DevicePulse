@@ -1,20 +1,22 @@
 import React, { useEffect, useState } from "react";
-import { fetchTags, fetchChart, fetchLiveGraph, fetchGraphGenerationChats } from "../api";
+import { fetchTags, fetchChart, fetchLiveGraph, fetchGraphGenerationChats, createChartConfig, deleteChart, getUserBrokers, createAlert } from "../api";
 import wsClient from "../utils/wsClient";
 import TagSelector from "../components/TagSelector";
 import ChatPanel from "../components/ChatPanel";
 import ChartCard from "../components/ChartCard";
-import { createChartConfig, deleteChart } from "../api";
+import Toast from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 
 export default function ChartPage() {
-  const [tags, setTags] = useState([]);
+  const [tags, setTags] = useState({ default: [], mqtt: [] });
   const [selectedTags, setSelectedTags] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null); // 'default' or 'mqtt'
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [allCharts, setAllCharts] = useState([]);
   const [subscribedTags, setSubscribedTags] = useState(new Set());
   const [isAiThinking, setIsAiThinking] = useState(false);
+  const [toasts, setToasts] = useState([]);
 
   const { user } = useAuth();
 
@@ -59,15 +61,52 @@ export default function ChartPage() {
 
   // init
   useEffect(() => {
-    fetchTags().then(setTags).catch(console.error);
+    const loadTags = async () => {
+      try {
+        const allTagsFromRedis = await fetchTags();
+        let userMqttTags = [];
+
+        if (user?.id) {
+          const brokers = await getUserBrokers(user.id);
+          userMqttTags = brokers.flatMap(b => Array.isArray(b.topics) ? b.topics : [b.topics]);
+        }
+
+        setTags({
+          default: allTagsFromRedis.filter(tag => !userMqttTags.includes(tag)),
+          mqtt: userMqttTags.filter(tag => allTagsFromRedis.includes(tag))
+        });
+      } catch (err) {
+        console.error("❌ Failed to fetch tags:", err);
+      }
+    };
+    loadTags();
     wsClient.connect();
+
+    // Identify user for targeted alerts
+    if (user?.id) {
+      wsClient.identify(user.id);
+    }
+
+    // Listen for alert notifications
+    wsClient.onMessage((message) => {
+      try {
+        const data = JSON.parse(message);
+        if (data.type === 'ALERT') {
+          // setToasts(prev => [...prev, { ...data, id: crypto.randomUUID() }]);
+          addToast({ ...data, id: crypto.randomUUID() });
+
+        }
+      } catch {
+        // Not JSON or not an alert, ignore
+      }
+    });
 
     wsClient.onTagUpdate((tag, value) => {
       setAllCharts((prevCharts) =>
         prevCharts.map((chart) => {
           // Case-insensitive tag matching
           const matchedTag = chart.config.tags.find(
-            (t) => t.toLowerCase() === tag.toLowerCase()
+            (t) => t.toLowerCase() === tag?.toLowerCase()
           );
 
           if (matchedTag) {
@@ -97,7 +136,7 @@ export default function ChartPage() {
         })
       );
     });
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const fetchUserGraphs = async () => {
@@ -138,6 +177,15 @@ export default function ChartPage() {
     fetchUserGraphs();
   }, [user, subscribedTags]);
 
+
+  const addToast = (toast) => {
+    setToasts(prev => {
+      const updated = [toast, ...prev]; // newest on top
+      return updated.slice(0, 3);       // 🔥 keep only 3
+    });
+  };
+
+
   const _handleGenerateGraph = async () => {
     try {
       const config = await fetchChart();
@@ -155,10 +203,19 @@ export default function ChartPage() {
     }
   };
 
-  const toggleTag = (tag) => {
-    setSelectedTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
-    );
+  const toggleTag = (tag, type) => {
+    if (selectedCategory && selectedCategory !== type) {
+      // Switch category: clear selection and set new category
+      setSelectedTags([tag]);
+      setSelectedCategory(type);
+    } else {
+      setSelectedCategory(type);
+      setSelectedTags((prev) => {
+        const next = prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag];
+        if (next.length === 0) setSelectedCategory(null);
+        return next;
+      });
+    }
   };
 
   const sendMessage = async () => {
@@ -169,19 +226,38 @@ export default function ChartPage() {
       const config = await createChartConfig(input, selectedTags, user?.name, user?.id);
       console.log("📊 Config from AI:", JSON.stringify(config));
       setIsAiThinking(false);
-      setMessages((prev) => [...prev, { text: config?.msg || "Chart created!", sender: "ai" }]);
-      const newChart = { id: config?.id || Date.now(), config, data: [] };
-      setAllCharts((prev) => [...prev, newChart]);
-      config.tags.forEach((tag) => {
-        if (!subscribedTags.has(tag)) {
-          wsClient.subscribe(tag);
-          setSubscribedTags((prev) => new Set([...prev, tag]));
-        }
-      });
+      setMessages((prev) => [...prev, { text: config?.msg || "Action completed!", sender: "ai" }]);
+
+      // Handle ALERT action
+      if (config.action === 'ALERT') {
+        await createAlert({
+          userId: user?.id,
+          name: config.title,
+          condition: config.condition,
+          notifyEmail: true,
+          userName: user?.name
+        });
+        setToasts(prev => [...prev, {
+          id: crypto.randomUUID(),
+          type: 'SUCCESS',
+          title: 'Alert Created',
+          message: `Alert "${config.title}" is now active`
+        }]);
+      } else {
+        // Handle CHART or value_viewer
+        const newChart = { id: config?.id || Date.now(), config, data: [] };
+        setAllCharts((prev) => [...prev, newChart]);
+        config.tags.forEach((tag) => {
+          if (!subscribedTags.has(tag)) {
+            wsClient.subscribe(tag);
+            setSubscribedTags((prev) => new Set([...prev, tag]));
+          }
+        });
+      }
     } catch (err) {
-      console.error("Error creating chart:", err);
+      console.error("Error processing request:", err);
       setIsAiThinking(false);
-      setMessages((prev) => [...prev, { text: "❌ Failed to create chart", sender: "ai" }]);
+      setMessages((prev) => [...prev, { text: "❌ Failed to process request", sender: "ai" }]);
     }
     setInput("");
   };
@@ -192,6 +268,7 @@ export default function ChartPage() {
 
   const clearAllTags = () => {
     setSelectedTags([]);
+    setSelectedCategory(null);
   };
 
   return (
@@ -251,6 +328,42 @@ export default function ChartPage() {
         />
 
       )}
+
+      {/* Toast Notifications - Centered at Top */}
+      <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none">
+  <div className="relative group h-[160px]">
+    {toasts.map((toast, index) => (
+      <div
+        key={toast.id}
+        className={`
+          absolute left-0 right-0 pointer-events-auto
+          transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
+
+          ${index === 0 ? "translate-y-0 scale-100 z-[100]" : ""}
+          ${index === 1 ? "translate-y-4 scale-95 z-[99]" : ""}
+          ${index === 2 ? "translate-y-8 scale-90 z-[98]" : ""}
+
+          group-hover:translate-y-[calc(var(--i)*120px)]
+          group-hover:scale-100
+        `}
+        style={{
+          "--i": index,
+          animation: index === 0 ? "toastDrop 0.7s cubic-bezier(0.22,1,0.36,1)" : "none"
+        }}
+      >
+        <Toast
+          toast={toast}
+          onClose={() =>
+            setToasts(prev => prev.filter(t => t.id !== toast.id))
+          }
+        />
+      </div>
+    ))}
+  </div>
+</div>
+
+
+
     </div>
   );
 }

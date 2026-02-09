@@ -319,7 +319,7 @@ export default function ChartRenderer({ config, data }) {
         </div>
       );
 
-    case 'histogram':
+    case 'histogram': {
       const histData = preprocessHistogram(data, config.xKey || 'value', config.binSize || 10);
       return (
         <div className="w-full h-[300px]">
@@ -335,6 +335,35 @@ export default function ChartRenderer({ config, data }) {
           </ResponsiveContainer>
         </div>
       );
+    }
+
+    case 'value_viewer': {
+      const latest = data[data.length - 1] || {};
+      return (
+        <div className="w-full flex-1 flex flex-col items-center justify-center p-2">
+          <div className="grid grid-cols-1 gap-3 w-full max-w-sm">
+            {config.tags?.map((tag) => {
+              const val = latest[tag];
+              const displayVal = val !== undefined ? (isNaN(parseFloat(val)) ? val : parseFloat(val).toFixed(2)) : "N/A";
+              return (
+                <div
+                  key={tag}
+                  className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 shadow-sm"
+                >
+                  <div className="flex items-center gap-3">
+                    {/* <div className="w-2 h-2 rounded-full" style={{ backgroundColor: getColor(tag, i) }} /> */}
+                    <span className="text-sm font-semibold text-gray-600 truncate max-w-[250px]">{tag}</span>
+                  </div>
+                  <span className="text-xl font-bold text-blue-600 font-mono">
+                    {displayVal}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
 
     default:
       return <p className="text-red-500">❌ Unknown chart type: {config.graphType}</p>;

@@ -7,7 +7,7 @@ import {
   FaSignOutAlt,
   FaChartBar,
   FaFileAlt,
-  FaUsers,
+  FaBell,
   FaBars,
   FaChevronLeft,
   FaHome,
@@ -19,10 +19,10 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
   const menuItems = [
     { icon: <FaHome />, label: 'Home', path: '/home' },
     { icon: <FaChartBar />, label: 'Connect MQTT', path: '/connect-mqtt' },
-    // { icon: <FaFileAlt />, label: 'Reports', path: '/reports' },
-    // { icon: <FaUsers />, label: 'Users', path: '/users' },
+    { icon: <FaCog />, label: 'Connect Modbus', path: '/connect-modbus' },
     { icon: <FaFileAlt />, label: 'Chart Generation', path: '/chart-generation' },
     { icon: <FaFileAlt />, label: 'Rag Chat', path: '/rag-chat' },
+    { icon: <FaBell  />, label: 'User Alerts', path: '/user-alerts' },
   ];
 
   return (
@@ -72,10 +72,10 @@ export const Topbar = ({ userName, onLogoutClick }) => {
   const pageTitles = {
     '/home': 'Home',
     '/connect-mqtt': 'Connect MQTT',
-    // "/reports": "Reports",
-    // "/users": "Users",
+    '/connect-modbus': 'Connect Modbus',
     '/chart-generation': 'Chart Generation',
     '/rag-chat': 'Rag Chat',
+    '/user-alerts': 'User Alerts',
   };
 
   const currentPage = pageTitles[location.pathname] || 'Dashboard';

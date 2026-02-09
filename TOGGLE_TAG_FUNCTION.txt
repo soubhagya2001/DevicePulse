@@ -1,0 +1,20 @@
+// Add this function in ChartGeneration.jsx after line 257 (before clearAllTags)
+
+const toggleTag = (tag, type) => {
+  // Check if selecting from different source
+  if (selectedTags.length > 0 && selectedCategory && selectedCategory !== type) {
+    alert(`⚠️ Please select tags from a single source only.\n\nCurrently selected: ${selectedCategory.toUpperCase()} tags\nYou tried to select: ${type.toUpperCase()} tag\n\nClear your selection first to switch sources.`);
+    return;
+  }
+
+  setSelectedTags((prev) => {
+    if (prev.includes(tag)) {
+      const newTags = prev.filter((t) => t !== tag);
+      if (newTags.length === 0) setSelectedCategory(null);
+      return newTags;
+    } else {
+      setSelectedCategory(type);
+      return [...prev, tag];
+    }
+  });
+};

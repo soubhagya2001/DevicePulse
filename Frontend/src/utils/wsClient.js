@@ -3,11 +3,15 @@ class WSClient {
     this.ws = null;
     this.listeners = {};
     this.globalListeners = [];
+    this.messageListeners = [];
     this.subscribedTags = new Set();
     this.reconnectDelay = 1000; // start with 1s
     this.maxReconnectDelay = 10000; // max 10s
     this.url = 'ws://localhost:5000/ws';
     this.shouldReconnect = true;
+    this.userId = null;
+    this.messageQueue = [];
+
   }
 
   connect() {
@@ -17,25 +21,40 @@ class WSClient {
 
     this.ws.onopen = () => {
       console.log('✅ WebSocket connected');
-      this.reconnectDelay = 1000; // reset delay after successful connect
+      this.reconnectDelay = 1000;
 
-      // resubscribe all previously subscribed tags
+      // 🔥 SEND IDENTIFY FIRST
+      if (this.userId) {
+        this.ws.send(JSON.stringify({ action: "identify", userId: this.userId }));
+      }
+
+      // flush queued messages
+      this.messageQueue.forEach(msg => this.ws.send(msg));
+      this.messageQueue = [];
+
+      // then resubscribe tags
       this.subscribedTags.forEach((tag) => {
         this.ws.send(JSON.stringify({ action: 'subscribe', tag }));
       });
     };
 
+
     this.ws.onmessage = (event) => {
+      // Call raw message listeners first
+      this.messageListeners.forEach((cb) => cb(event.data));
+
       try {
         const data = JSON.parse(event.data);
         const { tag, value } = data;
+
+        // console.log('Tag update:', tag, value);
 
         if (this.listeners[tag]) {
           this.listeners[tag].forEach((cb) => cb(value));
         }
         this.globalListeners.forEach((cb) => cb(tag, value));
-      } catch (err) {
-        console.error('WS parse error:', err);
+      } catch {
+        // Not a tag update message, ignore
       }
     };
 
@@ -55,6 +74,19 @@ class WSClient {
       this.ws.close();
     };
   }
+
+  identify(userId) {
+    this.userId = userId;
+
+    const payload = JSON.stringify({ action: "identify", userId });
+
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(payload);
+    } else {
+      this.messageQueue.push(payload);
+    }
+  }
+
 
   subscribe(tag, callback) {
     this.subscribedTags.add(tag);
@@ -83,6 +115,19 @@ class WSClient {
   onTagUpdate(callback) {
     this.globalListeners.push(callback);
   }
+
+  onMessage(callback) {
+    console.log('Message received:', callback);
+    this.messageListeners.push(callback);
+  }
+
+ send(data) {
+  if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+    this.ws.send(data);
+  } else {
+    this.messageQueue.push(data);
+  }
+}
 }
 
 const wsClient = new WSClient();

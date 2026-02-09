@@ -14,22 +14,26 @@ class MQTTConnectionTester {
    */
 
   testConnection(config) {
-    return new Promise((resolve,reject) => {
+    return new Promise((resolve, reject) => {
       const { brokerUrl, clientId, username, password, topics, mqttType } = config;
 
-      // If the broker is HiveMQ, skip authentication
+      // Build connection options
       let options = {
         clientId,
         connectTimeout: 5000,
         reconnectPeriod: 0, // disable auto-reconnect for testing
       };
 
-      // Conditionally add username and password for non-HiveMQ brokers
-      if (mqttType !== 'hivemq') {
-        options.username = username;
-        options.password = password;
-      }
+      // Add username and password if provided
+      if (username) options.username = username;
+      if (password) options.password = password;
 
+      // Special case for HiveMQ: Some old HiveMQ versions might not like 
+      // empty creds if they think they are non-auth, but usually providing them is safer.
+      // The logic here is: if it's HiveMQ and we HAVE no creds, it's fine.
+      // If we DO have creds, we pass them.
+
+      console.log(`[Tester] Attempting connection to ${brokerUrl} with clientId ${clientId}`);
       const client = mqtt.connect(brokerUrl, options);
 
       let isResolved = false;
@@ -38,13 +42,13 @@ class MQTTConnectionTester {
         if (!isResolved) {
           isResolved = true;
           client.end();
+          console.log('[Tester] Connection timeout');
           resolve({ success: false, message: 'Connection timeout' });
         }
       }, 8000);
 
       client.on('connect', () => {
         console.log('[Tester] Connected successfully');
-        console.log("Topics : ", topics);
         if (!topics || topics.length === 0) {
           clearTimeout(timeout);
           isResolved = true;
@@ -52,16 +56,19 @@ class MQTTConnectionTester {
           return resolve({ success: true, message: 'Connected (no topics to test)' });
         }
 
-        // Try subscribing to the first topic
-        client.subscribe(topics[0], (err) => {
+        console.log(`[Tester] Attempting to subscribe to ${topics.length} topics: ${topics.join(', ')}`);
+
+        client.subscribe(topics, (err) => {
           clearTimeout(timeout);
           isResolved = true;
           client.end();
 
           if (err) {
+            console.error('[Tester] Subscription failed:', err.message);
             resolve({ success: false, message: `Failed to subscribe: ${err.message}` });
           } else {
-            resolve({ success: true, message: `Connected and subscribed to ${topics[0]}` });
+            console.log('[Tester] All topics subscribed successfully');
+            resolve({ success: true, message: `Connected and subscribed to ${topics.length} topics` });
           }
         });
       });

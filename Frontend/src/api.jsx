@@ -17,13 +17,14 @@ export async function addRagUrl(url, ragChatKey) {
     return await res.json();
   } catch (err) {
     const raw = await res.text();
+    console.error(err);
     console.error('Invalid JSON from backend:', raw);
     throw new Error('Backend did not return valid JSON');
   }
 }
 
 
-export async function createNewRagChat(chatName, userId , userKey) {
+export async function createNewRagChat(chatName, userId, userKey) {
   const res = await fetch(`${API}/rag/chats/`, {
     method: 'POST',
     headers: {
@@ -86,25 +87,25 @@ export async function updateRagChatDetails(ragChatKey, chatName, modifiedBy) {
 }
 
 
-export async function askRag(query,userId,selectedChatId,userName) {
-   const res = await fetch(`${API}/rag/ask`, {
-     method: 'POST',
-     headers: {
-       'Content-Type': 'application/json',
-     },
-     body: JSON.stringify({
-       question: query,
-       userId: userId,
-       selectedChatId: selectedChatId,
-       userName: userName
-     }),
-   });
+export async function askRag(query, userId, selectedChatId, userName) {
+  const res = await fetch(`${API}/rag/ask`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      question: query,
+      userId: userId,
+      selectedChatId: selectedChatId,
+      userName: userName
+    }),
+  });
 
-   if (!res.ok) {
-     throw new Error(`Failed to load url: ${res.status}`);
-   }
+  if (!res.ok) {
+    throw new Error(`Failed to load url: ${res.status}`);
+  }
 
-   return res.json();
+  return res.json();
 }
 
 //fetch rag docs 
@@ -114,7 +115,7 @@ export async function getRagDocumentInfo(ragChatKey) {
 }
 
 //fetch user and chat list based chat messages 
-export async function getChatMessagesbyUserKeyAndChatListkey(userKey,chatListKey) {
+export async function getChatMessagesbyUserKeyAndChatListkey(userKey, chatListKey) {
   const res = await fetch(`${API}/rag/chats/fetchChatMessages/${userKey}/${chatListKey}`);
   return res.json();
 }
@@ -126,17 +127,17 @@ export async function fetchTags() {
 }
 
 //chart
-export async function fetchChart(){
+export async function fetchChart() {
   const res = await fetch(`${API}/chart/`);
   return res.json();
 }
 
-export async function fetchLiveGraph(userId){
+export async function fetchLiveGraph(userId) {
   const res = await fetch(`${API}/chart/fetchLiveGraphs/${userId}`)
   return res.json()
 }
 
-export async function fetchGraphGenerationChats(userId){
+export async function fetchGraphGenerationChats(userId) {
   const res = await fetch(`${API}/chart/graphs/${userId}`);
   return res.json();
 }
@@ -209,7 +210,60 @@ export async function deleteBrokerConnection(connectionId) {
   return res.json();
 }
 
+//Modbus
+export async function getModbusBrokerTypes() {
+  const res = await fetch(`${API}/modbus/broker-types`);
+  return res.json();
+}
 
+export async function connectToModbus(payload) {
+  return fetch(`${API}/modbus/connect`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then(res => res.json());
+}
+
+export async function getUserModbusBrokers(userId) {
+  const res = await fetch(`${API}/modbus/brokers/${userId}`);
+  return res.json();
+}
+
+export async function deleteModbusConnection(connectionId) {
+  const res = await fetch(`${API}/modbus/broker/${connectionId}`, {
+    method: 'DELETE',
+  });
+  return res.json();
+}
+
+//Alerts
+export async function createAlert(payload) {
+  return fetch(`${API}/alerts/rules`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then(res => res.json());
+}
+
+export async function getUserAlerts(userId) {
+  const res = await fetch(`${API}/alerts/rules/${userId}`);
+  return res.json();
+}
+
+export async function deleteAlert(alertId) {
+  const res = await fetch(`${API}/alerts/rules/${alertId}`, {
+    method: 'DELETE',
+  });
+  return res.json();
+}
+
+export async function updateAlert(payload) {
+  return fetch(`${API}/alerts/rules`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then(res => res.json());
+}
 
 //Users
 export async function registerUser(formData) {

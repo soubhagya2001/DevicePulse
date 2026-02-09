@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { MoreVertical, ZoomIn, X } from "lucide-react";
 import ChartRenderer from "./ChartRenderer";
-import { deleteChart } from "../api";
 
 export default function ChartCard({ chart, onDelete }) {
   const [menuOpen, setMenuOpen] = useState(false);
