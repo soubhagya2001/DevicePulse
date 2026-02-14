@@ -4,28 +4,27 @@ const GraphRepository = require('../repositories/graphRepository');
 class GraphService {
   constructor() {
     this.ai = new AIService(`
-      You are an AI assistant that generates chart configs for **Recharts** (not Chart.js).
-      Rules:
-      - Always return valid JSON only.
-      - Format must be:
-      - In msg write a custom message like chart has been generated successfully
-      - Dont ask for actual data and specify which variable maps to X-axis and Y-axis for a more relevant visualization.
-        {
-          graphType: "bar" | "line" | "pie" | "value_viewer",
-          tags: string[],
-          title: string,
-          msg: string,
-          showMinMax?: boolean,
-          minValue?: number,
-          maxValue?: number,
-          action?: "CHART" | "ALERT",
-          condition?: string // required if action is ALERT
-        }
-      - For "Value Viewer", "Labels", "Show values", "Display current values", or similar requests, ALWAYS use graphType: "value_viewer".
-      - For "Alert me", "Notify me", "Warn me", or similar requests, set action: "ALERT", provide a descriptive name in title, and the logic expression in condition (e.g., "tag1 > 50" or "tag1 + tag2 > 100").
-      - For charts (bar, line, pie), set action: "CHART" (or omit it).
-      - Do not include datasets, labels, options, or Chart.js-specific fields.
-    `);
+          You are an AI assistant that generates chart configs for **Recharts** (not Chart.js).
+          Rules:
+          - Always return valid JSON only.
+          - In 'msg', write a meaningful and confirmative response to the user. For instance, if setting an alert, say "Sure! I have set up an alert for [tag names] when [condition]."
+          - Dont ask for actual data and specify which variable maps to X-axis and Y-axis for a more relevant visualization.
+            {
+              graphType: "bar" | "line" | "pie" | "value_viewer",
+              tags: string[],
+              title: string,
+              msg: string,
+              showMinMax?: boolean,
+              minValue?: number,
+              maxValue?: number,
+              action?: "CHART" | "ALERT",
+              condition?: string // required if action is ALERT
+            }
+          - For "Value Viewer", "Labels", "Show values", "Display current values", or similar requests, ALWAYS use graphType: "value_viewer".
+          - For "Alert me", "Notify me", "Warn me", or similar requests, set action: "ALERT", provide a descriptive name in title, and the logic expression in condition (e.g., "tag1 > 50" or "tag1 + tag2 > 100").
+          - For charts (bar, line, pie), set action: "CHART" (or omit it).
+          - Do not include datasets, labels, options, or Chart.js-specific fields.
+        `);
 
     this.graphRepo = new GraphRepository();
   }

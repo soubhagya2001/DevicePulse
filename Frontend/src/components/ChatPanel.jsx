@@ -45,9 +45,8 @@ export default function ChatPanel({
               .map((msg, idx) => (
                 <div
                   key={idx}
-                  className={`flex flex-col ${
-                    msg.sender === 'user' ? 'self-end items-end' : 'self-start items-start'
-                  }`}
+                  className={`flex flex-col ${msg.sender === 'user' ? 'self-end items-end' : 'self-start items-start'
+                    }`}
                 >
                   {/* Message bubble */}
                   <div
@@ -64,9 +63,8 @@ export default function ChatPanel({
 
                   {msg.sender === 'user' && msg.tags?.length > 0 && (
                     <div
-                      className={`mt-1 text-xs text-gray-400 cursor-pointer hover:text-gray-600 ${
-                        msg.sender === 'user' ? 'self-end text-right' : 'self-start text-left'
-                      }`}
+                      className={`mt-1 text-xs text-gray-400 cursor-pointer hover:text-gray-600 ${msg.sender === 'user' ? 'self-end text-right' : 'self-start text-left'
+                        }`}
                       title={msg.tags.join(', ')}
                       onClick={() => onReselectTags(msg.tags)}
                     >
@@ -81,23 +79,40 @@ export default function ChatPanel({
         )}
       </div>
 
+      {/* Selected Tags Display */}
+      {selectedTags.length > 0 && (
+        <div className="mb-2 p-2 bg-blue-50 border border-blue-200 rounded-lg">
+          <p className="text-xs font-semibold text-blue-700 mb-1">Targeting {selectedTags.length} tag(s):</p>
+          <div className="flex flex-wrap gap-1">
+            {selectedTags.map(tag => (
+              <span key={tag} className="px-1.5 py-0.5 bg-blue-100 text-blue-800 rounded text-[10px] font-medium border border-blue-200">
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Input box */}
       <div className="flex items-end gap-2">
         <textarea
           value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Type your message..."
-          className="flex-1 p-2 rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-400 focus:outline-none"
+          onChange={(e) => {
+            setInput(e.target.value);
+            e.target.style.height = 'auto';
+            e.target.style.height = (e.target.scrollHeight) + 'px';
+          }}
+          placeholder="Ask AI to create chart or set alert..."
+          className="flex-1 p-2 rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-400 focus:outline-none min-h-[40px]"
           rows={1}
           style={{ maxHeight: '150px' }}
-          disabled={isAiThinking} // ✅ disable typing while AI is thinking (optional)
+          disabled={isAiThinking}
         />
         <button
           onClick={() => sendMessage(selectedTags)}
-          className={`px-4 py-2 rounded-lg text-white ${
-            isAiThinking ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-500 hover:bg-blue-600'
-          }`}
-          disabled={isAiThinking} // ✅ disable Send button until AI reply comes
+          className={`px-4 py-2 rounded-lg text-white font-medium shadow-sm transition-all ${isAiThinking ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 active:scale-95'
+            }`}
+          disabled={isAiThinking}
         >
           Send
         </button>

@@ -117,7 +117,7 @@ class WSClient {
   }
 
   onMessage(callback) {
-    console.log('Message received:', callback);
+    // console.log('Message received:', callback);
     this.messageListeners.push(callback);
   }
 

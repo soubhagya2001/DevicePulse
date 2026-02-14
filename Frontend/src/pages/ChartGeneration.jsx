@@ -8,9 +8,9 @@ import Toast from "../components/Toast";
 import { useAuth } from "../context/AuthContext";
 
 export default function ChartPage() {
-  const [tags, setTags] = useState({ default: [], mqtt: [] });
+  const [tags, setTags] = useState({ default: [], mqtt: {} });
   const [selectedTags, setSelectedTags] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState(null); // 'default' or 'mqtt'
+  const [selectedCategory, setSelectedCategory] = useState(null); // 'default', 'mqtt', or broker name
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [allCharts, setAllCharts] = useState([]);
@@ -65,15 +65,20 @@ export default function ChartPage() {
       try {
         const allTagsFromRedis = await fetchTags();
         let userMqttTags = [];
+        let mqttGrouped = {};
 
         if (user?.id) {
           const brokers = await getUserBrokers(user.id);
-          userMqttTags = brokers.flatMap(b => Array.isArray(b.topics) ? b.topics : [b.topics]);
+          brokers.forEach(b => {
+            const brokerTopics = Array.isArray(b.topics) ? b.topics : [b.topics];
+            mqttGrouped[b.host || b.broker_name || `Broker ${b.id}`] = brokerTopics;
+            userMqttTags.push(...brokerTopics);
+          });
         }
 
         setTags({
           default: allTagsFromRedis.filter(tag => !userMqttTags.includes(tag)),
-          mqtt: userMqttTags.filter(tag => allTagsFromRedis.includes(tag))
+          mqtt: mqttGrouped
         });
       } catch (err) {
         console.error("❌ Failed to fetch tags:", err);
@@ -205,17 +210,16 @@ export default function ChartPage() {
 
   const toggleTag = (tag, type) => {
     if (selectedCategory && selectedCategory !== type) {
-      // Switch category: clear selection and set new category
-      setSelectedTags([tag]);
-      setSelectedCategory(type);
-    } else {
-      setSelectedCategory(type);
-      setSelectedTags((prev) => {
-        const next = prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag];
-        if (next.length === 0) setSelectedCategory(null);
-        return next;
-      });
+      alert(`⚠️ Tag Source Conflict\n\nYou are currently selecting tags from: ${selectedCategory.toUpperCase()}\n\nPlease finish selecting from this source or click "Clear Selection" to switch to: ${type.toUpperCase()}`);
+      return;
     }
+    
+    setSelectedCategory(type);
+    setSelectedTags((prev) => {
+      const next = prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag];
+      if (next.length === 0) setSelectedCategory(null);
+      return next;
+    });
   };
 
   const sendMessage = async () => {
@@ -331,11 +335,11 @@ export default function ChartPage() {
 
       {/* Toast Notifications - Centered at Top */}
       <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4 pointer-events-none">
-  <div className="relative group h-[160px]">
-    {toasts.map((toast, index) => (
-      <div
-        key={toast.id}
-        className={`
+        <div className="relative group h-[160px]">
+          {toasts.map((toast, index) => (
+            <div
+              key={toast.id}
+              className={`
           absolute left-0 right-0 pointer-events-auto
           transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]
 
@@ -346,21 +350,21 @@ export default function ChartPage() {
           group-hover:translate-y-[calc(var(--i)*120px)]
           group-hover:scale-100
         `}
-        style={{
-          "--i": index,
-          animation: index === 0 ? "toastDrop 0.7s cubic-bezier(0.22,1,0.36,1)" : "none"
-        }}
-      >
-        <Toast
-          toast={toast}
-          onClose={() =>
-            setToasts(prev => prev.filter(t => t.id !== toast.id))
-          }
-        />
+              style={{
+                "--i": index,
+                animation: index === 0 ? "toastDrop 0.7s cubic-bezier(0.22,1,0.36,1)" : "none"
+              }}
+            >
+              <Toast
+                toast={toast}
+                onClose={() =>
+                  setToasts(prev => prev.filter(t => t.id !== toast.id))
+                }
+              />
+            </div>
+          ))}
+        </div>
       </div>
-    ))}
-  </div>
-</div>
 
 
 

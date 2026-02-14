@@ -61,7 +61,8 @@ modbusManager.init();
 
 // Initialize Alert Monitoring
 const alertService = require("./services/alertService");
-setInterval(() => alertService.checkAllAlerts(), 2000); // Check every 5 seconds
+alertService.init(); // Starts rule caching and Redis subscription
+// setInterval(() => alertService.checkAllAlerts(), 2000); // Check every 5 seconds
 
 const port = process.env.PORT || 3000;
 const server = app.listen(port, () => {

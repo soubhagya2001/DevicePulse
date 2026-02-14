@@ -46,37 +46,38 @@ export default function TagSelector({ tags, selectedTags, toggleTag, clearAll })
           </div>
 
           {/* MQTT Tags Section */}
-          {tags.mqtt?.length !== 0 &&<div>
-            <div
-              onClick={() => toggleSection('mqtt')}
-              className="flex items-center justify-between cursor-pointer group mb-2"
-            >
-              <h3 className="text-sm font-bold text-emerald-600 uppercase tracking-wider group-hover:text-emerald-700 transition-colors">
-                MQTT Topics
-              </h3>
-              <span className="text-emerald-400 text-xs">
-                {collapsed.mqtt ? '▲' : '▼'}
-              </span>
-            </div>
-            {!collapsed.mqtt && (
-              <div className="flex flex-col gap-2">
-                {tags.mqtt?.map((tag, idx) => {
-                  const isSelected = selectedTags.includes(tag);
-                  return (
-                    <div
-                      key={`mqtt-${idx}`}
-                      onClick={() => toggleTag(tag, 'mqtt')}
-                      className={`p-3 rounded-lg shadow-sm text-sm font-medium text-center cursor-pointer transition-colors
-                        ${isSelected ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}
-                    >
-                      {tag}
-                    </div>
-                  );
-                })}
-                {tags.mqtt?.length === 0 && <p className="text-xs text-gray-400 italic">No active MQTT topics</p>}
+          {Object.keys(tags.mqtt || {}).length !== 0 && Object.entries(tags.mqtt).map(([brokerName, brokerTopics]) => (
+            <div key={brokerName}>
+              <div
+                onClick={() => toggleSection(brokerName)}
+                className="flex items-center justify-between cursor-pointer group mb-2"
+              >
+                <h3 className="text-sm font-bold text-emerald-600 uppercase tracking-wider group-hover:text-emerald-700 transition-colors">
+                  {brokerName}
+                </h3>
+                <span className="text-emerald-400 text-xs">
+                  {collapsed[brokerName] ? '▲' : '▼'}
+                </span>
               </div>
-            )}
-          </div>}
+              {!collapsed[brokerName] && (
+                <div className="flex flex-col gap-2">
+                  {brokerTopics?.map((tag, idx) => {
+                    const isSelected = selectedTags.includes(tag);
+                    return (
+                      <div
+                        key={`${brokerName}-${idx}`}
+                        onClick={() => toggleTag(tag, brokerName)}
+                        className={`p-3 rounded-lg shadow-sm text-sm font-medium text-center cursor-pointer transition-colors
+                          ${isSelected ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"}`}
+                      >
+                        {tag}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          ))}
 
 
 

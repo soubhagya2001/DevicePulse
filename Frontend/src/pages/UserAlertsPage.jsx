@@ -45,9 +45,11 @@ export default function UserAlertsPage() {
 
         const payload = {
             id: row.id,
-            updates: row,
-            modified_by: user.name,
-            modification_date: new Date().toISOString(),
+            updates: {
+                ...row,
+                [field]: updatedValue,
+                modified_by: user.name,
+            },
         };
 
         try {
