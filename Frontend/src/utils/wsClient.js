@@ -7,7 +7,9 @@ class WSClient {
     this.subscribedTags = new Set();
     this.reconnectDelay = 1000; // start with 1s
     this.maxReconnectDelay = 10000; // max 10s
-    this.url = 'ws://localhost:5000/ws';
+    // ✅ Dynamic URL based on hostname
+    const host = typeof window !== 'undefined' ? window.location.hostname : 'localhost';
+    this.url = `ws://${host}:5000`;
     this.shouldReconnect = true;
     this.userId = null;
     this.messageQueue = [];
@@ -116,18 +118,26 @@ class WSClient {
     this.globalListeners.push(callback);
   }
 
+  offTagUpdate(callback) {
+    this.globalListeners = this.globalListeners.filter(cb => cb !== callback);
+  }
+
   onMessage(callback) {
     // console.log('Message received:', callback);
     this.messageListeners.push(callback);
   }
 
- send(data) {
-  if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-    this.ws.send(data);
-  } else {
-    this.messageQueue.push(data);
+  offMessage(callback) {
+    this.messageListeners = this.messageListeners.filter(cb => cb !== callback);
   }
-}
+
+  send(data) {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(data);
+    } else {
+      this.messageQueue.push(data);
+    }
+  }
 }
 
 const wsClient = new WSClient();

@@ -82,17 +82,24 @@ export default function ChartRenderer({ config, data }) {
       const commonProps = { data };
       const chartChildren = config.tags?.map((tag, i) => {
         const childProps = {
-          key: tag,
           dataKey: tag,
           fill: getColor(tag, i),
           stroke: getColor(tag, i),
         };
         switch (config.graphType) {
           case 'bar':
-            return <Bar {...childProps} barSize={config.barSize || 30} stackId={config.stackId} />;
+            return (
+              <Bar
+                key={tag}
+                {...childProps}
+                barSize={config.barSize || 30}
+                stackId={config.stackId}
+              />
+            );
           case 'line':
             return (
               <Line
+                key={tag}
                 {...childProps}
                 type={config.lineType || 'monotone'}
                 strokeWidth={config.strokeWidth || 2}
@@ -102,13 +109,14 @@ export default function ChartRenderer({ config, data }) {
           case 'area':
             return (
               <Area
+                key={tag}
                 {...childProps}
                 type={config.areaType || 'monotone'}
                 strokeWidth={config.strokeWidth || 2}
               />
             );
           case 'scatter':
-            return <Scatter {...childProps} />;
+            return <Scatter key={tag} {...childProps} />;
           default:
             return null;
         }

@@ -16,4 +16,7 @@ router.get("/brokers/:userId", (req, res) => modbusController.getUserBrokers(req
 // DELETE Modbus broker by id
 router.delete("/broker/:id", (req, res) => modbusController.deleteBroker(req, res));
 
+// GET Modbus broker by id
+router.get("/get-detail/:id", (req, res) => modbusController.getBrokerDetailById(req, res));
+
 module.exports = router;

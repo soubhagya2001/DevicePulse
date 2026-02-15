@@ -1,0 +1,31 @@
+{
+  "port": 1502,
+  "slaveId": 1,
+  "tags": [
+    {
+      "name": "Temperature",
+      "address": 0,
+      "type": "int",
+      "simulation": "random",
+      "interval": 2,
+      "min": 20,
+      "max": 40
+    },
+    {
+      "name": "Pressure",
+      "address": 1,
+      "type": "int",
+      "simulation": "increment",
+      "interval": 3,
+      "start": 100,
+      "step": 5
+    },
+    {
+      "name": "MotorStatus",
+      "address": 2,
+      "type": "bool",
+      "simulation": "toggle",
+      "interval": 5
+    }
+  ]
+}

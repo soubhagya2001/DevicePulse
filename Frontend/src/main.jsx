@@ -17,6 +17,9 @@ import ChartGeneration from './pages/ChartGeneration';
 import RagChatPage from './pages/RagChat';
 import Layout from './components/Layout';
 import UserAlertsPage from './pages/UserAlertsPage';
+import ArMode from './pages/ArMode';
+import ArManagement from './pages/ArManagement';
+import ModbusDetail from './pages/ModbusDetail';
 
 import { AuthProvider } from './context/AuthContext';
 
@@ -37,6 +40,9 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="/chart-generation" element={<ChartGeneration />} />
             <Route path="/rag-chat" element={<RagChatPage />} />
             <Route path="/user-alerts" element={<UserAlertsPage />} />
+            <Route path="/ar-mode" element={<ArMode />} />
+            <Route path="/ar-management" element={<ArManagement />} />
+            <Route path="/modbus-detail/:id" element={<ModbusDetail />} />
           </Route>
         </Routes>
       </Router>

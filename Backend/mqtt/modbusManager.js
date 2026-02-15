@@ -91,7 +91,7 @@ class ModbusManager {
                     await redis.publish(reg.name, value.toString());
                     await redis.hSet("tags", reg.name, value.toString());
 
-                    // console.log(`[ModbusManager] Polled ${reg.name} (ID: ${id}): ${value}`);
+                    console.log(`[ModbusManager] Polled ${reg.name}: ${value}`);
                 }
             } catch (err) {
                 console.error(`[ModbusManager] Failed to poll ${reg.name} on connection ${id}:`, err.message);
@@ -107,6 +107,10 @@ class ModbusManager {
             this.clients.delete(id);
             console.log(`[ModbusManager] Stopped Modbus broker ${id}`);
         }
+    }
+
+    isConnectionActive(id) {
+        return this.clients.has(id);
     }
 }
 

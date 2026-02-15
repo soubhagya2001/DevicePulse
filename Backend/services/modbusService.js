@@ -93,7 +93,12 @@ class ModbusService {
     }
 
     async getUserBrokers(userId) {
-        return await this.repository.getUserModbusConnections(userId);
+        const connections = await this.repository.getUserModbusConnections(userId);
+        const modbusManager = require('../mqtt/modbusManager');
+        return connections.map(conn => ({
+            ...conn,
+            isActive: modbusManager.isConnectionActive(conn.id)
+        }));
     }
 
     async deleteBrokerById(conId) {
@@ -103,6 +108,16 @@ class ModbusService {
             await modbusManager.stopBroker(conId);
         }
         return { success };
+    }
+
+    async getBrokerById(id) {
+        const connection = await this.repository.getModbusConnectionById(id);
+        if (!connection) return null;
+        const modbusManager = require('../mqtt/modbusManager');
+        return {
+            ...connection,
+            isActive: modbusManager.isConnectionActive(connection.id)
+        };
     }
 }
 

@@ -236,6 +236,11 @@ export async function deleteModbusConnection(connectionId) {
   return res.json();
 }
 
+export async function getModbusBrokerDetail(id) {
+  const res = await fetch(`${API}/modbus/get-detail/${id}`);
+  return res.json();
+}
+
 //Alerts
 export async function createAlert(payload) {
   return fetch(`${API}/alerts/rules`, {
@@ -263,6 +268,36 @@ export async function updateAlert(payload) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   }).then(res => res.json());
+}
+
+// AR Mappings
+export async function createArMapping(payload) {
+  return fetch(`${API}/ar/mappings`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  }).then(res => res.json());
+}
+
+export async function getArMappings(userId) {
+  const res = await fetch(`${API}/ar/mappings/${userId}`);
+  return res.json();
+}
+
+export async function updateArMapping(id, updates) {
+  const res = await fetch(`${API}/ar/mappings/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updates),
+  });
+  return res.json();
+}
+
+export async function deleteArMapping(id) {
+  const res = await fetch(`${API}/ar/mappings/${id}`, {
+    method: 'DELETE',
+  });
+  return res.json();
 }
 
 //Users

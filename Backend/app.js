@@ -14,6 +14,7 @@ const graphRoutes = require("./routes/graphRoutes");
 const ragRoutes = require("./routes/ragRoutes");
 const modbusRoutes = require("./routes/modbusRoutes");
 const alertRoutes = require("./routes/alertRoutes");
+const arRoutes = require("./routes/arRoutes");
 const { generateValueAndStoreInReddis } = require("./utils/dataGenerator");
 const wsRedisServer = require("./connections/wsServer");
 const { fetchGraphConfig } = require("./services/graphService");
@@ -46,6 +47,7 @@ app.use("/api/chart", graphRoutes);
 app.use('/api/rag', ragRoutes);
 app.use("/api/modbus", modbusRoutes);
 app.use("/api/alerts", alertRoutes);
+app.use("/api/ar", arRoutes);
 
 
 //start ws connection

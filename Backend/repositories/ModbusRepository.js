@@ -60,6 +60,17 @@ class ModbusRepository {
         const result = await this.db.query(query, [conId]);
         return result.rowCount > 0;
     }
+
+    async getModbusConnectionById(id) {
+        const query = `
+      SELECT uc.*, b.name AS broker_name
+      FROM user_modbus_connections uc
+      JOIN modbus_brokers_list b ON uc.broker_id = b.id
+      WHERE uc.id = $1
+    `;
+        const result = await this.db.query(query, [id]);
+        return result.rows[0];
+    }
 }
 
 module.exports = ModbusRepository;

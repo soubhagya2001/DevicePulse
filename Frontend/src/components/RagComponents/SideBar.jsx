@@ -23,7 +23,7 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
             id: chat.rag_chat_key,
             name: chat.chatname,
             time: chat.dateofinsertion
-              ? format(new Date(chat.dateofinsertion), 'MM-dd HH:mm:ss')
+              ? format(new Date(chat.dateofinsertion), 'MMM dd, HH:mm')
               : 'Unknown',
           }));
 
@@ -44,7 +44,7 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
     if (user?.id) {
       fetchChats();
     }
-  }, [user?.id]);
+  }, [user?.id, selectedChatId, setSelectedChatId]);
 
   // Close popup on clicking outside
   useEffect(() => {
@@ -59,13 +59,11 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
 
   const handleNewChat = async () => {
     try {
-      const now = new Date();
-      const chatName = `Chat ${format(now, 'MM-dd HH:mm:ss')}`;
-
+      const chatName = `New Chat ${chats.length + 1}`;
       const newChat = await createNewRagChat(chatName, user?.id, user?.name);
 
       const chatTime = newChat.dateofinsertion
-        ? format(new Date(newChat.dateofinsertion), 'MM-dd HH:mm:ss')
+        ? format(new Date(newChat.dateofinsertion), 'MMM dd, HH:mm')
         : 'Just now';
 
       setChats((prevChats) => [
@@ -77,11 +75,9 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
         ...prevChats,
       ]);
 
-      // Select the newly created chat
       setSelectedChatId(newChat.rag_chat_key);
     } catch (err) {
       console.error('❌ Error creating new chat:', err);
-      alert('Failed to create new chat');
     }
   };
 
@@ -100,7 +96,6 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
       setPopupOpenId(null);
     } catch (err) {
       console.error('Error updating chat name:', err);
-      alert('Failed to update chat name');
     }
   };
 
@@ -109,84 +104,94 @@ export default function Sidebar({ selectedChatId, setSelectedChatId }) {
 
     try {
       await deletRagChat(id);
-      setChats((prevChats) => prevChats.filter((chat) => chat.id !== id));
+      const updatedChats = chats.filter((chat) => chat.id !== id);
+      setChats(updatedChats);
       setPopupOpenId(null);
 
-      // Reset selection if deleted chat was selected
       if (selectedChatId === id) {
-        setSelectedChatId(chats.length ? chats[0]?.id : null);
+        setSelectedChatId(updatedChats.length ? updatedChats[0]?.id : null);
       }
     } catch (err) {
       console.error('Error deleting chat:', err);
-      alert('Failed to delete chat');
     }
   };
 
   return (
-    <div className="space-y-4 h-full flex flex-col bg-gray-900 p-4">
-      <div className="flex-shrink-0">
-        <h3 className="text-lg font-semibold text-white mb-4">Chat History</h3>
+    <div className="flex flex-col h-full bg-white p-4">
+      <div className="mb-6">
         <button
           onClick={handleNewChat}
-          className="w-full bg-green-500 text-white py-2 rounded-lg hover:bg-green-600 transition-colors"
+          className="w-full flex items-center justify-center gap-2 bg-blue-50 text-blue-600 font-bold py-3 rounded-2xl hover:bg-blue-100 transition-all active:scale-95 border border-blue-100"
         >
-          + New Chat
+          <span className="text-xl">+</span> New Conversation
         </button>
       </div>
 
-      <div className="space-y-2 overflow-y-auto flex-1">
-        {chats.map((chat) => (
-          <div
-            key={chat.id}
-            onClick={() => setSelectedChatId(chat.id)}
-            className={`relative p-3 border rounded cursor-pointer flex justify-between items-center transition-colors
-              ${
-                selectedChatId === chat.id
-                  ? 'border-green-500'
-                  : 'border-gray-700 hover:bg-gray-700'
-              }
-            `}
-          >
-            <div>
-              <div className="text-sm font-medium text-white">{chat.name}</div>
-              <div className="text-xs text-gray-400">{chat.time}</div>
-            </div>
-
-            {/* 3-dot menu */}
-            <div className="relative">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation(); // Prevent selecting chat when clicking menu
-                  setPopupOpenId(popupOpenId === chat.id ? null : chat.id);
-                }}
-                className="text-white text-xl"
-              >
-                ⋮
-              </button>
-
-              {popupOpenId === chat.id && (
-                <div
-                  ref={popupRef}
-                  className="absolute right-0 mt-2 w-32 bg-gray-800 border border-gray-600 rounded shadow-lg z-10"
-                >
-                  <button
-                    onClick={() => handleEdit(chat.id)}
-                    className="block w-full text-left px-3 py-2 hover:bg-gray-700 text-white text-sm"
-                  >
-                    Edit Name
-                  </button>
-                  <div className="border-t border-gray-600"></div>
-                  <button
-                    onClick={() => handleDelete(chat.id)}
-                    className="block w-full text-left px-3 py-2 hover:bg-gray-700 text-white text-sm"
-                  >
-                    Delete Chat
-                  </button>
-                </div>
-              )}
-            </div>
+      <div className="flex-1 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+        {chats.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-10 opacity-30 grayscale">
+            <div className="w-12 h-12 bg-gray-200 rounded-full mb-3"></div>
+            <p className="text-sm font-medium">No history yet</p>
           </div>
-        ))}
+        ) : (
+          chats.map((chat) => (
+            <div
+              key={chat.id}
+              onClick={() => setSelectedChatId(chat.id)}
+              className={`group relative p-4 rounded-2xl cursor-pointer transition-all border
+                    ${selectedChatId === chat.id
+                  ? 'bg-blue-50/50 border-blue-200 shadow-sm'
+                  : 'border-transparent hover:bg-gray-50 hover:border-gray-100'
+                }
+                    `}
+            >
+              <div className="flex justify-between items-start">
+                <div className="flex-1 min-w-0 pr-2">
+                  <div className={`text-sm font-bold truncate ${selectedChatId === chat.id ? 'text-blue-700' : 'text-gray-700'}`}>
+                    {chat.name}
+                  </div>
+                  <div className="text-[10px] font-medium text-gray-400 mt-1 uppercase tracking-wider">{chat.time}</div>
+                </div>
+
+                <div className="relative">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPopupOpenId(popupOpenId === chat.id ? null : chat.id);
+                    }}
+                    className={`p-1 rounded-lg transition-colors opacity-0 group-hover:opacity-100 ${popupOpenId === chat.id ? 'opacity-100 bg-gray-100' : 'hover:bg-gray-100'}`}
+                  >
+                    <div className="flex gap-0.5">
+                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                      <span className="w-1 h-1 bg-gray-400 rounded-full"></span>
+                    </div>
+                  </button>
+
+                  {popupOpenId === chat.id && (
+                    <div
+                      ref={popupRef}
+                      className="absolute right-0 mt-2 w-36 bg-white border border-gray-100 rounded-2xl shadow-xl z-20 py-1 overflow-hidden"
+                    >
+                      <button
+                        onClick={() => handleEdit(chat.id)}
+                        className="block w-full text-left px-4 py-2 hover:bg-blue-50 text-gray-700 text-xs font-semibold"
+                      >
+                        Rename
+                      </button>
+                      <button
+                        onClick={() => handleDelete(chat.id)}
+                        className="block w-full text-left px-4 py-2 hover:bg-red-50 text-red-600 text-xs font-semibold"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   );

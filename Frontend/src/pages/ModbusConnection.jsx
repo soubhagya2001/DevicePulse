@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { connectToModbus, getUserModbusBrokers, deleteModbusConnection } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Trash2, Plus, Server } from 'lucide-react';
+import { Trash2, Plus, Server, CheckCircle2, XCircle, Eye } from 'lucide-react';
 
 export default function ModbusConnection() {
+    const navigate = useNavigate();
     const { user } = useAuth();
     const [connections, setConnections] = useState([]);
     const [showForm, setShowForm] = useState(false);
@@ -149,6 +151,14 @@ export default function ModbusConnection() {
                                 </button>
                             </div>
 
+                            <div className="grid grid-cols-5 gap-2 mb-1 px-1">
+                                <span className="text-[10px] font-bold text-gray-400 uppercase">Tag Name</span>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase">Address</span>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase">Type</span>
+                                <span className="text-[10px] font-bold text-gray-400 uppercase">Quantity</span>
+                                <span></span>
+                            </div>
+
                             {formData.registers.map((reg, idx) => (
                                 <div key={idx} className="grid grid-cols-5 gap-2 mb-2 items-end">
                                     <input
@@ -211,31 +221,55 @@ export default function ModbusConnection() {
 
                 {/* Active Connections */}
                 <div className="bg-white rounded-xl shadow-lg p-6">
-                    <h2 className="text-xl font-semibold mb-4 text-gray-700">Active Connections</h2>
+                    <h2 className="text-xl font-semibold mb-4 text-gray-700">Modbus Connections</h2>
                     {connections.length === 0 ? (
-                        <p className="text-gray-400 text-center py-8">No active connections</p>
+                        <p className="text-gray-400 text-center py-8">No connections found</p>
                     ) : (
-                        <div className="space-y-3">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {connections.map((conn) => (
-                                <div key={conn.id} className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                                <div key={conn.id} className={`border ${conn.isActive ? 'border-green-200 bg-green-50/10' : 'border-gray-200'} rounded-lg p-4 hover:shadow-md transition-shadow relative overflow-hidden`}>
+                                    {conn.isActive && <div className="absolute top-0 left-0 w-1 h-full bg-green-500"></div>}
                                     <div className="flex justify-between items-start">
-                                        <div>
-                                            <h3 className="font-semibold text-gray-800">{conn.host}:{conn.port}</h3>
-                                            <p className="text-sm text-gray-500">Unit ID: {conn.unit_id}</p>
-                                            <div className="mt-2 flex flex-wrap gap-2">
+                                        <div className="flex-1">
+                                            <div className="flex items-center gap-2 mb-1">
+                                                <h3 className="font-semibold text-gray-800">{conn.host}:{conn.port}</h3>
+                                                {conn.isActive ? (
+                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full uppercase">
+                                                        <CheckCircle2 size={10} /> Active
+                                                    </span>
+                                                ) : (
+                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full uppercase">
+                                                        <XCircle size={10} /> Inactive
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-xs text-gray-500">Unit ID: {conn.unit_id}</p>
+                                            <div className="mt-2 flex flex-wrap gap-1">
                                                 {(typeof conn.registers === 'string' ? JSON.parse(conn.registers) : conn.registers).map((reg, idx) => (
-                                                    <span key={idx} className="text-xs bg-blue-50 text-blue-700 px-2 py-1 rounded">
-                                                        {reg.name} ({reg.type}@{reg.address})
+                                                    <span key={idx} className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">
+                                                        {reg.name} ({reg.type[0].toUpperCase()}@{reg.address})
                                                     </span>
                                                 ))}
                                             </div>
                                         </div>
-                                        <button
-                                            onClick={() => handleDelete(conn.id)}
-                                            className="text-red-500 hover:text-red-700 p-2"
-                                        >
-                                            <Trash2 size={18} />
-                                        </button>
+                                        <div className="flex gap-1">
+                                            {conn.isActive && (
+                                                <button
+                                                    onClick={() => navigate(`/modbus-detail/${conn.id}`)}
+                                                    className="text-blue-600 hover:text-blue-800 p-2 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
+                                                    title="View Tag Details"
+                                                >
+                                                    <Eye size={18} />
+                                                </button>
+                                            )}
+                                            <button
+                                                onClick={() => handleDelete(conn.id)}
+                                                className="text-red-500 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors"
+                                                title="Delete Connection"
+                                            >
+                                                <Trash2 size={18} />
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             ))}
