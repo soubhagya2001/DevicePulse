@@ -14,6 +14,9 @@ router.post("/connect", (req, res) => mqttController.connectBroker(req, res));
 router.get("/brokers/:userId", (req, res) => mqttController.getUserBrokers(req, res));
 
 // DELETE broker by id
-router.delete("/broker/:id",(req,res) => mqttController.deleteBroker(req,res));
+router.delete("/broker/:id", (req, res) => mqttController.deleteBroker(req, res));
+
+// GET broker detail by id
+router.get("/broker-detail/:id", (req, res) => mqttController.getBrokerDetailById(req, res));
 
 module.exports = router;

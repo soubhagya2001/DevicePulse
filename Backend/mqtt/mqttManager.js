@@ -51,7 +51,7 @@ class MqttManager {
         });
 
         client.on('message', async (topic, message) => {
-            console.log(`[MqttManager] Data from ${host} [${topic}]: ${message.toString()}`);
+            // console.log(`[MqttManager] Data from ${host} [${topic}]: ${message.toString()}`);
             try {
                 const redis = await getRedisClient();
                 // Publish to Redis so wsServer can pick it up
@@ -76,6 +76,21 @@ class MqttManager {
             this.clients.delete(id);
             console.log(`[MqttManager] Stopped broker ${id}`);
         }
+    }
+
+    isConnectionActive(id) {
+        const client = this.clients.get(id);
+        // console.log("Client : ", client ? client.connected : false)
+        return client ? client.connected : false;
+    }
+
+    async disconnectAll() {
+        console.log('[MqttManager] Disconnecting all MQTT clients...');
+        for (const [id, client] of this.clients) {
+            client.end();
+            console.log(`[MqttManager] Client ${id} disconnected`);
+        }
+        this.clients.clear();
     }
 }
 

@@ -105,32 +105,43 @@ async function processAndStoreData(url, head, body, ragChatKey) {
   const chunks = chunkTextByBytes(cleanedBody, 30000);
 
   // Step 2: Generate embeddings for each chunk
+  const validChunks = [];
   const embeddings = [];
+
   for (const chunk of chunks) {
     try {
       const embedding = await gemini.generateEmbedding(chunk, process.env.GEMINI_EMBEDDING_MODEL);
-      embeddings.push(embedding);
+      if (embedding) {
+        embeddings.push(embedding);
+        validChunks.push(chunk);
+      }
     } catch (err) {
       console.error(`Error embedding chunk: ${err.message}`);
     }
   }
 
-  // Step 3: Generate IDs for each chunk
-  const ids = chunks.map((_, index) => generateChunkId(url, index, ragChatKey));
+  // If no embeddings were generated, we cannot store anything
+  if (embeddings.length === 0) {
+    console.error(`❌ No valid embeddings generated for URL: ${url}`);
+    throw new Error('Could not generate any embeddings for this content.');
+  }
 
-  // Step 4: Prepare metadata for each chunk
-  const metadatas = chunks.map((chunk) => ({
+  // Step 3: Generate IDs for each valid chunk
+  const ids = validChunks.map((_, index) => generateChunkId(url, index, ragChatKey));
+
+  // Step 4: Prepare metadata for each valid chunk
+  const metadatas = validChunks.map((chunk) => ({
     text: chunk,
     url,
     head,
-    ragChatKey: ragChatKey.toString(), // Store ragChatKey in metadata
+    ragChatKey: ragChatKey.toString(),
   }));
 
   // Step 5: Store chunks in ChromaDB
   await vectorStore.initialize();
   await vectorStore.addDocuments(ids, embeddings, metadatas);
 
-  console.log(`Data processed and stored for URL: ${url} in chat: ${ragChatKey}`);
+  console.log(`✅ Successfully processed and stored ${embeddings.length} chunks for URL: ${url}`);
 }
 
 module.exports = { processUrl };

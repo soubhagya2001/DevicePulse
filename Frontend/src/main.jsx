@@ -20,6 +20,7 @@ import UserAlertsPage from './pages/UserAlertsPage';
 import ArMode from './pages/ArMode';
 import ArManagement from './pages/ArManagement';
 import ModbusDetail from './pages/ModbusDetail';
+import MqttDetail from './pages/MqttDetail';
 
 import { AuthProvider } from './context/AuthContext';
 
@@ -43,6 +44,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             <Route path="/ar-mode" element={<ArMode />} />
             <Route path="/ar-management" element={<ArManagement />} />
             <Route path="/modbus-detail/:id" element={<ModbusDetail />} />
+            <Route path="/mqtt-detail/:id" element={<MqttDetail />} />
           </Route>
         </Routes>
       </Router>

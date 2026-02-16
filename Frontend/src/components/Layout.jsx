@@ -184,15 +184,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
               <p className="text-sm font-bold text-gray-800 truncate">{userName}</p>
             </div>
             <div className="p-2">
-              <button
-                className="flex items-center w-full px-3 py-2.5 hover:bg-indigo-50 text-gray-700 hover:text-indigo-600 text-sm rounded-lg transition-colors font-medium text-left"
-                onClick={() => alert('Settings clicked')}
-              >
-                <div className="w-8 h-8 flex items-center justify-center mr-2 bg-gray-100 rounded-md text-gray-500 group-hover:bg-indigo-600 group-hover:text-white">
-                  <FaCog />
-                </div>
-                Settings
-              </button>
+              
               <button
                 className="flex items-center w-full px-3 py-2.5 hover:bg-rose-50 text-rose-600 text-sm rounded-lg transition-colors font-medium text-left"
                 onClick={onLogoutClick}

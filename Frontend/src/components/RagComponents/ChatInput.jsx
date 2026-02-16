@@ -84,29 +84,31 @@ export default function ChatInput({
         </div>
       )}
 
-      {showUrlBox && (
+      {isLoadingUrl && (
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[9999] flex items-center justify-center animate-in fade-in duration-300">
+          <div className="bg-white p-8 rounded-[2.5rem] shadow-2xl border border-white/20 flex flex-col items-center">
+            <Loader message="Scraping and indexing website content..." />
+          </div>
+        </div>
+      )}
+
+      {showUrlBox && !isLoadingUrl && (
         <div className="flex space-x-2 items-center animate-slide-down">
           <input
             type="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="Enter website URL..."
-            className="flex-1 border rounded-lg p-2 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
-            disabled={isProcessing || isLoadingUrl}
+            placeholder="Enter website URL (e.g., https://example.com)..."
+            className="flex-1 border-2 border-slate-200 rounded-2xl p-3 focus:outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 shadow-sm transition-all"
+            disabled={isProcessing}
           />
-          {isLoadingUrl ? (
-            <div className="flex-1">
-              <Loader message="Loading..." />
-            </div>
-          ) : (
-            <button
-              onClick={handleAddUrl}
-              className="px-4 py-2 rounded-lg text-white bg-green-500 hover:bg-green-600 shadow-sm"
-              disabled={isProcessing || isLoadingUrl}
-            >
-              Load
-            </button>
-          )}
+          <button
+            onClick={handleAddUrl}
+            className="px-6 py-3 rounded-2xl text-white bg-blue-600 hover:bg-blue-700 font-bold shadow-lg shadow-blue-100 transition-all active:scale-95 flex items-center gap-2"
+            disabled={isProcessing}
+          >
+            Load URL
+          </button>
         </div>
       )}
 

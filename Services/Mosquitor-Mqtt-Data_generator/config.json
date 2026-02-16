@@ -1,0 +1,35 @@
+{
+  "broker": {
+    "host": "mqtt://localhost",
+    "port": 1883,
+    "clientId": "Machine1_Simulator"
+  },
+  "deviceName": "Machine1",
+  "tags": [
+    {
+      "name": "Temperature",
+      "topic": "factory/machine1/temperature",
+      "type": "int",
+      "simulation": "random",
+      "interval": 2,
+      "min": 20,
+      "max": 40
+    },
+    {
+      "name": "Pressure",
+      "topic": "factory/machine1/pressure",
+      "type": "int",
+      "simulation": "increment",
+      "interval": 3,
+      "start": 100,
+      "step": 5
+    },
+    {
+      "name": "MotorStatus",
+      "topic": "factory/machine1/motor",
+      "type": "bool",
+      "simulation": "toggle",
+      "interval": 5
+    }
+  ]
+}

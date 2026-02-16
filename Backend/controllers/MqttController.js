@@ -63,6 +63,17 @@ class MqttController {
       res.status(500).json({ error: error.message });
     }
   }
+
+  async getBrokerDetailById(req, res) {
+    try {
+      const id = req.params.id;
+      const connection = await this.mqttService.getBrokerById(id);
+      res.json(connection);
+    } catch (error) {
+      console.error("[MqttController] getBrokerDetailById error:", error.message);
+      res.status(500).json({ error: error.message });
+    }
+  }
 }
 
 module.exports = MqttController;

@@ -19,4 +19,12 @@ async function getRedisClient() {
   return client;
 }
 
-module.exports = { getRedisClient };
+async function disconnectRedis() {
+  if (client) {
+    await client.disconnect();
+    console.log("[DB] Redis disconnected");
+    client = null;
+  }
+}
+
+module.exports = { getRedisClient, disconnectRedis };

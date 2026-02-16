@@ -91,7 +91,7 @@ class ModbusManager {
                     await redis.publish(reg.name, value.toString());
                     await redis.hSet("tags", reg.name, value.toString());
 
-                    console.log(`[ModbusManager] Polled ${reg.name}: ${value}`);
+                    // console.log(`[ModbusManager] Polled ${reg.name}: ${value}`);
                 }
             } catch (err) {
                 console.error(`[ModbusManager] Failed to poll ${reg.name} on connection ${id}:`, err.message);
@@ -111,6 +111,16 @@ class ModbusManager {
 
     isConnectionActive(id) {
         return this.clients.has(id);
+    }
+
+    async disconnectAll() {
+        console.log('[ModbusManager] Disconnecting all Modbus clients...');
+        for (const [id, info] of this.clients) {
+            if (info.interval) clearInterval(info.interval);
+            info.socket.destroy();
+            console.log(`[ModbusManager] Client ${id} disconnected`);
+        }
+        this.clients.clear();
     }
 }
 

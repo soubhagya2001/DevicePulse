@@ -93,7 +93,22 @@ class MqttService {
 
   async getUserBrokers(userId) {
     console.log(`[MqttService] Fetching brokers for user ${userId}`);
-    return await this.mqttRepository.getUserBrokerConnections(userId);
+    const connections = await this.mqttRepository.getUserBrokerConnections(userId);
+    const mqttManager = require("../mqtt/mqttManager");
+    return connections.map(conn => ({
+      ...conn,
+      isActive: mqttManager.isConnectionActive(conn.id)
+    }));
+  }
+
+  async getBrokerById(id) {
+    const connection = await this.mqttRepository.getMqttConnectionById(id);
+    if (!connection) return null;
+    const mqttManager = require("../mqtt/mqttManager");
+    return {
+      ...connection,
+      isActive: mqttManager.isConnectionActive(connection.id)
+    };
   }
 }
 

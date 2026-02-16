@@ -23,6 +23,7 @@ const client = mqtt.connect(BROKER_URL, {
 client.on('connect', () => {
     console.log(`✅ Connected to MQTT Broker: ${BROKER_URL}`);
     console.log(`📡 Publishing to: ${TOPICS.join(', ')}`);
+    console.log(`📡 Client ID: ${CLIENT_ID}`);
 
     // Publish every 3 seconds
     setInterval(() => {

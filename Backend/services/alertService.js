@@ -23,14 +23,11 @@ class AlertService {
 
             // Subscribe to Redis to check alerts on tag change
             const redis = await getRedisClient();
-            const subscriber = redis.duplicate();
-            await subscriber.connect();
+            this.subscriber = redis.duplicate();
+            await this.subscriber.connect();
 
             // pSubscribe to all tag channels (they are published by name)
-            // Note: If you have a specific prefix for tags, use it here.
-            await subscriber.pSubscribe('*', async (message, channel) => {
-                // message is the value, channel is the tag name
-                // Evaluate rules when a tag changes
+            await this.subscriber.pSubscribe('*', async (message, channel) => {
                 await this.checkSpecificAlerts(channel, message);
             });
 
@@ -38,6 +35,15 @@ class AlertService {
             console.log("[AlertService] Initialized with rules and Redis subscription");
         } catch (error) {
             console.error("[AlertService] Init error:", error.message);
+        }
+    }
+
+    async stop() {
+        if (this.subscriber) {
+            await this.subscriber.disconnect();
+            this.subscriber = null;
+            this.isInitialized = false;
+            console.log("[AlertService] Stopped and disconnected");
         }
     }
 

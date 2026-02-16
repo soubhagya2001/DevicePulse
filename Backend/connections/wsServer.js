@@ -24,6 +24,20 @@ class WsRedisServer {
     this.wss.on("connection", (ws) => this.handleConnection(ws));
   }
 
+  async stop() {
+    console.log('[WS] Stopping WS server...');
+    if (this.wss) {
+      this.wss.close();
+    }
+    // Unsubscribe all Redis subscribers
+    for (const [tag, subscriber] of this.tagSubscribers.entries()) {
+      await tagsRepository.unsubscribe(subscriber);
+    }
+    this.tagSubscribers.clear();
+    this.subscribedClients.clear();
+    this.userClients.clear();
+  }
+
   async handleConnection(ws) {
     console.log("✅ New client connected");
 

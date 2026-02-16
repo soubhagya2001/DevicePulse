@@ -210,6 +210,11 @@ export async function deleteBrokerConnection(connectionId) {
   return res.json();
 }
 
+export async function getMqttBrokerDetail(id) {
+  const res = await fetch(`${API}/mqtt/broker-detail/${id}`);
+  return res.json();
+}
+
 //Modbus
 export async function getModbusBrokerTypes() {
   const res = await fetch(`${API}/modbus/broker-types`);

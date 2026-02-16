@@ -52,8 +52,8 @@ async function queryAIWithContext(gemini, modelName, question, filteredResults, 
         content: `Query: ${question}\nURLs: ${filteredResults
           .map((result) => result.url)
           .join(', ')}\nRetrieved Context: ${filteredResults
-          .map((result) => result.text)
-          .join('\n')}`,
+            .map((result) => result.text)
+            .join('\n')}`,
       },
     ];
 
@@ -71,7 +71,7 @@ class AIService extends Gemini {
     }
     super(process.env.GEMINI_API_KEY);
 
-    this.model = this.genAI.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 
     this.systemInstructions =
       systemInstructions ||

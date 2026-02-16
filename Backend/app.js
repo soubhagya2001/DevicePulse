@@ -80,14 +80,33 @@ const server = app.listen(port, () => {
   process.on(signal, async () => {
     console.log(`\n[App] ${signal} received, shutting down...`);
     try {
+      // 1. Stop high-level services
+      await alertService.stop();
+      await wsRedisServer.stop();
+
+      // 2. Disconnect industrial protocols
+      await mqttManager.disconnectAll();
+      await modbusManager.disconnectAll();
+
+      // 3. Close database connections
       await db.end();
-      console.log("[DB] Connection pool closed");
+      console.log("[DB] Postgres connection pool closed");
+
+      const { disconnectRedis } = require("./db/redisClient");
+      await disconnectRedis();
     } catch (err) {
-      console.error("[DB] Error closing connection pool:", err.message);
+      console.error("[Shutdown] Error during cleanup:", err.message);
     }
+
     server.close(() => {
       console.log("[App] HTTP server closed");
       process.exit(0);
     });
+
+    // Forced exit if server.close takes too long
+    setTimeout(() => {
+      console.error("[Shutdown] Forceful exit...");
+      process.exit(1);
+    }, 10000);
   });
 });
