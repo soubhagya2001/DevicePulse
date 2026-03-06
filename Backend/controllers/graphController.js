@@ -17,13 +17,6 @@ class GraphController {
       // 🔥 Call AI service to generate config
       const config = await graphService.generateGraphConfig(query, tags, userName, userId);
 
-      // console.log(`graph config returning from graph controller : `, config)
-      // Optionally, you could also save `config` into DB here
-      // const newGraph = {
-      //   id: config.LiveGraphKey,
-      //   ...config,
-      // };
-
       res.status(201).json(config);
     } catch (error) {
       console.error("Error creating graph:", error);

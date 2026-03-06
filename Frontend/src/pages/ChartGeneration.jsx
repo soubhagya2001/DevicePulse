@@ -18,6 +18,7 @@ export default function ChartPage() {
   const [subscribedTags, setSubscribedTags] = useState(new Set());
   const [isAiThinking, setIsAiThinking] = useState(false);
   const [isChartsLoading, setIsChartsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [toasts, setToasts] = useState([]);
 
   const { user } = useAuth();
@@ -232,10 +233,11 @@ export default function ChartPage() {
     if (!input.trim() || selectedTags.length === 0) return;
     setMessages((prev) => [...prev, { text: input, sender: "user", tags: selectedTags }]);
     setIsAiThinking(true);
+    setIsLoading(true); // 🔥 Show full screen loader
     try {
       const config = await createChartConfig(input, selectedTags, user?.name, user?.id);
       console.log("📊 Config from AI:", JSON.stringify(config));
-      setIsAiThinking(false);
+
       setMessages((prev) => [...prev, { text: config?.msg || "Action completed!", sender: "ai" }]);
 
       // Handle ALERT action
@@ -266,10 +268,12 @@ export default function ChartPage() {
       }
     } catch (err) {
       console.error("Error processing request:", err);
-      setIsAiThinking(false);
       setMessages((prev) => [...prev, { text: "❌ Failed to process request", sender: "ai" }]);
+    } finally {
+      setIsAiThinking(false);
+      setIsLoading(false); // 🔥 Hide full screen loader
+      setInput("");
     }
-    setInput("");
   };
 
   const handleReselectTags = (tags) => {
@@ -378,6 +382,14 @@ export default function ChartPage() {
 
 
 
+      {/* 🔒 Full Screen Loader Overlay */}
+      {isLoading && (
+        <div className="fixed inset-0 z-[999] bg-black/40 backdrop-blur-sm flex items-center justify-center pointer-events-auto">
+          <div className="bg-white p-8 rounded-2xl shadow-2xl scale-110">
+            <Loader message="Generating your chart..." />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
