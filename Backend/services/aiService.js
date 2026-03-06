@@ -71,7 +71,7 @@ class AIService extends Gemini {
     }
     super(process.env.GEMINI_API_KEY);
 
-    this.model = this.genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    this.model = this.genAI.getGenerativeModel({ model: process.env.GEMINI_TEXT_GENERATE_MODEL });
 
     this.systemInstructions =
       systemInstructions ||
