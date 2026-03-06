@@ -128,6 +128,11 @@ export default function ArManagement() {
         }
     };
 
+    const handleTrack = (mapping) => {
+        // Redirect to AR mode with tracking parameters
+        window.location.href = `/ar-mode?trackId=${mapping.id}&lat=${mapping.latitude}&lng=${mapping.longitude}`;
+    };
+
     const columns = [
         {
             label: 'Device & Location',
@@ -150,9 +155,15 @@ export default function ArManagement() {
             label: 'Coordinates',
             key: 'latitude',
             render: (val, row) => (
-                <div className="flex flex-col font-mono text-[10px] text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100 italic">
-                    <span>Lat: {val.toFixed(6)}</span>
-                    <span>Lng: {row.longitude.toFixed(6)}</span>
+                <div className="flex flex-col font-mono text-[10px] text-gray-500 bg-gray-50 px-3 py-2 rounded-xl border border-gray-100 italic min-w-[120px]">
+                    <div className="flex justify-between gap-2">
+                        <span className="text-indigo-400 font-bold">LAT</span>
+                        <span>{typeof val === 'number' ? val.toFixed(6) : 'N/A'}</span>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                        <span className="text-indigo-400 font-bold">LNG</span>
+                        <span>{typeof row.longitude === 'number' ? row.longitude.toFixed(6) : 'N/A'}</span>
+                    </div>
                 </div>
             )
         },
@@ -161,7 +172,7 @@ export default function ArManagement() {
             key: 'tags',
             render: (tags) => (
                 <div className="flex flex-wrap gap-1 max-w-xs">
-                    {tags.map(tag => (
+                    {(tags || []).map(tag => (
                         <span key={tag} className="px-2 py-0.5 bg-indigo-100 text-indigo-700 rounded-md text-[10px] font-black uppercase tracking-tighter border border-indigo-200">
                             {tag}
                         </span>
@@ -174,8 +185,8 @@ export default function ArManagement() {
             key: 'date_of_insertion',
             render: (val) => (
                 <div className="flex flex-col">
-                    <span className="text-xs font-bold text-gray-700">{new Date(val).toLocaleDateString()}</span>
-                    <span className="text-[9px] text-gray-400 uppercase font-black">{new Date(val).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                    <span className="text-xs font-bold text-gray-700">{val ? new Date(val).toLocaleDateString() : '---'}</span>
+                    <span className="text-[9px] text-gray-400 uppercase font-black">{val ? new Date(val).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</span>
                 </div>
             )
         }
@@ -255,11 +266,8 @@ export default function ArManagement() {
                             data={mappings}
                             columns={columns}
                             showActions
-                            actionIcons={{
-                                edit: <Edit2 size={16} />,
-                                delete: <Trash2 size={16} />
-                            }}
                             onEdit={openEditModal}
+                            onTrack={handleTrack}
                             onDelete={handleDelete}
                             pageSize={8}
                         />

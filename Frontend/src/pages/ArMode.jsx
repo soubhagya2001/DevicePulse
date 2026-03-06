@@ -47,6 +47,15 @@ export default function ArMode() {
         selectedTags: []
     });
 
+    // Tracking State (from URL params)
+    const [trackingTargetId, setTrackingTargetId] = useState(null);
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+        const tid = params.get('trackId');
+        if (tid) setTrackingTargetId(tid);
+    }, []);
+
     // Load existing mappings and available tags
     useEffect(() => {
         const initData = async () => {
@@ -404,26 +413,59 @@ export default function ArMode() {
                 })}
 
                 {/* 🧭 Navigation Guide (Arrow) */}
-                {!sidebarMapping && floatingMappings.length > 0 && (
+                {!sidebarMapping && (nearbyMappings.length > 0 || trackingTargetId) && (
                     <div className="absolute bottom-40 left-0 right-0 flex flex-col items-center pointer-events-none z-30">
                         {(() => {
-                            // Find closest mapping
-                            const closest = [...floatingMappings].sort((a, b) => a.dist - b.dist)[0];
-                            const needsRotate = Math.abs(closest.relativeAngle) > 20;
+                            // Determine which mapping to follow
+                            let target = null;
+                            if (trackingTargetId) {
+                                // Try to find the specific target even if it's slightly beyond proximityFar
+                                // But for now, we'll check if it's in nearbyMappings first
+                                target = nearbyMappings.find(m => String(m.id) === String(trackingTargetId));
+
+                                // If not in nearby (too far), look in existingMappings but we need to calculate dist/bearing manually here
+                                if (!target && location) {
+                                    const m = existingMappings.find(m => String(m.id) === String(trackingTargetId));
+                                    if (m) {
+                                        const dist = calculateDistance(location.latitude, location.longitude, m.latitude, m.longitude);
+                                        const bearing = calculateBearing(location.latitude, location.longitude, m.latitude, m.longitude);
+                                        let relativeAngle = (bearing - heading + 540) % 360 - 180;
+                                        target = { ...m, dist, bearing, relativeAngle, isExplicitTarget: true };
+                                    }
+                                }
+                            } else {
+                                target = [...nearbyMappings].sort((a, b) => a.dist - b.dist)[0];
+                            }
+
+                            if (!target) return null;
+
+                            const needsRotate = Math.abs(target.relativeAngle) > 20;
 
                             return (
                                 <div className="flex flex-col items-center animate-in fade-in slide-in-from-bottom duration-500">
+                                    {trackingTargetId && (
+                                        <button
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                setTrackingTargetId(null);
+                                            }}
+                                            className="pointer-events-auto bg-rose-500/20 hover:bg-rose-500/40 text-rose-400 px-3 py-1 rounded-full text-[8px] font-black uppercase mb-4 border border-rose-500/30 flex items-center gap-2 group transition-all"
+                                        >
+                                            <X size={10} /> Cancel Targeted Track
+                                        </button>
+                                    )}
                                     <div
-                                        className="transition-transform duration-300 p-3 bg-indigo-600/80 rounded-full text-white shadow-2xl backdrop-blur-md border border-white/20"
-                                        style={{ transform: `rotate(${closest.relativeAngle}deg)` }}
+                                        className={`transition-transform duration-300 p-3 rounded-full text-white shadow-2xl backdrop-blur-md border border-white/20 
+                                            ${trackingTargetId ? 'bg-amber-600/80' : 'bg-indigo-600/80'}`}
+                                        style={{ transform: `rotate(${target.relativeAngle}deg)` }}
                                     >
                                         <Navigation size={24} fill="currentColor" />
                                     </div>
                                     <span className="text-white bg-black/40 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-[0.2em] mt-3 backdrop-blur-sm border border-white/10">
-                                        {needsRotate ? `Turn ${closest.relativeAngle > 0 ? 'Right' : 'Left'}` : 'Continue Straight'}
+                                        {needsRotate ? `Turn ${target.relativeAngle > 0 ? 'Right' : 'Left'}` : 'Target Ahead'}
                                     </span>
-                                    <span className="text-indigo-300 text-[8px] font-bold uppercase mt-1">
-                                        Following: {closest.device_name} ({closest.dist.toFixed(1)}m)
+                                    <span className={`text-[8px] font-bold uppercase mt-1 ${trackingTargetId ? 'text-amber-400' : 'text-indigo-300'}`}>
+                                        {trackingTargetId ? '📌 Tracking:' : 'Following:'} {target.device_name} ({target.dist.toFixed(1)}m)
                                     </span>
                                 </div>
                             );

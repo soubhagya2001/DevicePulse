@@ -6,6 +6,8 @@ export default function DynamicTable({
     showSerialNumber = true,
     showActions = false,
     onDelete,
+    onEdit,
+    onTrack,
     pageSize = 5,
     tableHeight = "h-[52rem]", // increased height
 }) {
@@ -40,57 +42,57 @@ export default function DynamicTable({
     };
 
     return (
-        <div className="w-full border border-gray-300 rounded-lg shadow bg-white">
+        <div className="w-full border border-gray-100 rounded-[2rem] shadow-sm bg-white overflow-hidden">
             {/* Table */}
-            <div className={`${tableHeight} overflow-y-auto`}>
+            <div className={`${tableHeight} overflow-y-auto scrollbar-thin scrollbar-thumb-gray-100`}>
                 <table className="min-w-full border-collapse">
-                    <thead className="sticky top-0 bg-gray-200 z-10">
-                        <tr className="text-left text-xs font-semibold text-gray-700 uppercase tracking-wider">
+                    <thead className="sticky top-0 bg-gray-50/80 backdrop-blur-md z-10 border-b border-gray-100">
+                        <tr className="text-left text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">
                             {showSerialNumber && (
-                                <th className="px-6 py-4 border-b border-gray-300">
-                                    Sl No
+                                <th className="px-8 py-5">
+                                    #
                                 </th>
                             )}
                             {columns.map((col) => (
                                 <th
                                     key={col.key}
-                                    className="px-6 py-4 border-b border-gray-300"
+                                    className="px-8 py-5"
                                 >
                                     {col.label}
                                 </th>
                             ))}
                             {showActions && (
-                                <th className="px-6 py-4 border-b border-gray-300">
-                                    Actions
+                                <th className="px-8 py-5 text-right">
+                                    Options
                                 </th>
                             )}
                         </tr>
                     </thead>
 
-                    <tbody className="text-base text-gray-800">
+                    <tbody className="divide-y divide-gray-50 text-sm font-bold text-gray-700">
                         {paginatedData.length === 0 ? (
                             <tr>
                                 <td
                                     colSpan={columns.length + 2}
-                                    className="px-6 py-10 text-center text-gray-500"
+                                    className="px-8 py-20 text-center text-gray-300 italic font-medium"
                                 >
-                                    No data available
+                                    No records found in this view
                                 </td>
                             </tr>
                         ) : (
                             paginatedData.map((row, index) => (
                                 <tr
                                     key={row.id || index}
-                                    className="border-b border-gray-200 hover:bg-gray-50 transition"
+                                    className="hover:bg-indigo-50/30 transition-colors group"
                                 >
                                     {showSerialNumber && (
-                                        <td className="px-6 py-4">
-                                            {startIndex + index + 1}
+                                        <td className="px-8 py-5 text-gray-400 font-mono text-xs">
+                                            {(startIndex + index + 1).toString().padStart(2, '0')}
                                         </td>
                                     )}
 
                                     {columns.map((col) => (
-                                        <td key={col.key} className="px-6 py-4">
+                                        <td key={col.key} className="px-8 py-5">
                                             {col.render
                                                 ? col.render(row[col.key], row)
                                                 : row[col.key]}
@@ -98,28 +100,54 @@ export default function DynamicTable({
                                     ))}
 
                                     {showActions && (
-                                        <td className="px-6 py-4 relative">
+                                        <td className="px-8 py-5 relative text-right">
                                             <button
                                                 onClick={() => toggleMenu(index)}
-                                                className="text-2xl px-2 text-gray-600 hover:text-gray-900"
+                                                className="w-10 h-10 flex items-center justify-center rounded-xl bg-gray-50 text-gray-400 hover:bg-indigo-600 hover:text-white transition-all shadow-sm"
                                             >
-                                                ⋮
+                                                <span className="text-xl leading-none -mt-1">⋮</span>
                                             </button>
 
                                             {openMenuRow === index && (
                                                 <div
                                                     ref={menuRef}
-                                                    className="absolute right-6 mt-2 w-32 bg-white border border-gray-200 rounded-md shadow-lg z-20"
+                                                    className="absolute right-8 mt-2 w-48 bg-white border border-gray-100 rounded-2xl shadow-2xl z-[100] p-2 animate-in fade-in zoom-in duration-200"
                                                 >
-                                                    <button
-                                                        onClick={() => {
-                                                            onDelete(row);
-                                                            setOpenMenuRow(null);
-                                                        }}
-                                                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
-                                                    >
-                                                        Delete
-                                                    </button>
+                                                    <div className="flex flex-col gap-1">
+                                                        {onTrack && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    onTrack(row);
+                                                                    setOpenMenuRow(null);
+                                                                }}
+                                                                className="w-full text-left px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
+                                                            >
+                                                                Track Tag
+                                                            </button>
+                                                        )}
+                                                        {onEdit && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    onEdit(row);
+                                                                    setOpenMenuRow(null);
+                                                                }}
+                                                                className="w-full text-left px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
+                                                            >
+                                                                Edit Specs
+                                                            </button>
+                                                        )}
+                                                        {onDelete && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    onDelete(row);
+                                                                    setOpenMenuRow(null);
+                                                                }}
+                                                                className="w-full text-left px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-900 hover:bg-gray-50 rounded-xl transition-colors"
+                                                            >
+                                                                Delete
+                                                            </button>
+                                                        )}
+                                                    </div>
                                                 </div>
                                             )}
                                         </td>
