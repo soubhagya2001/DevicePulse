@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
 // Simple AI typing dots animation
 function TypingDots() {
   return (
@@ -19,6 +19,15 @@ export default function ChatPanel({
   onReselectTags,
   isAiThinking,
 }) {
+  const textareaRef = useRef(null);
+
+  // ✅ Auto-resize textarea based on content
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = 'auto';
+      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
+    }
+  }, [input]);
   return (
     <div className="w-[20%] flex flex-col p-4 bg-white shadow-md">
       <h2 className="text-lg font-semibold mb-4">Chat with AI</h2>
@@ -96,25 +105,35 @@ export default function ChatPanel({
       {/* Input box */}
       <div className="flex items-end gap-2">
         <textarea
+          ref={textareaRef}
           value={input}
-          onChange={(e) => {
-            setInput(e.target.value);
-            e.target.style.height = 'auto';
-            e.target.style.height = (e.target.scrollHeight) + 'px';
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              sendMessage(selectedTags);
+            }
           }}
           placeholder="Ask AI to create chart or set alert..."
-          className="flex-1 p-2 rounded-lg border border-gray-300 resize-none focus:ring-2 focus:ring-blue-400 focus:outline-none min-h-[40px]"
+          className="flex-1 px-3 py-[10px] leading-[24px] rounded-xl border border-gray-200 resize-none focus:ring-2 focus:ring-blue-500 focus:border-transparent focus:outline-none min-h-[46px] transition-all scrollbar-hide"
           rows={1}
-          style={{ maxHeight: '150px' }}
+          style={{
+            maxHeight: '150px',
+            overflowY: input.split('\n').length > 5 ? 'auto' : 'hidden'
+          }}
           disabled={isAiThinking}
         />
         <button
           onClick={() => sendMessage(selectedTags)}
-          className={`px-4 py-2 rounded-lg text-white font-medium shadow-sm transition-all ${isAiThinking ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700 active:scale-95'
+          className={`h-[46px] px-5 rounded-xl text-white font-semibold shadow-md transition-all flex items-center justify-center ${isAiThinking || !input.trim()
+            ? 'bg-gray-300 cursor-not-allowed opacity-50'
+            : 'bg-blue-600 hover:bg-blue-700 active:scale-95 hover:shadow-lg'
             }`}
-          disabled={isAiThinking}
+          disabled={isAiThinking || !input.trim()}
         >
-          Send
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" />
+          </svg>
         </button>
       </div>
     </div>
