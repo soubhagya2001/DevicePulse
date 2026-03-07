@@ -265,18 +265,25 @@ const HistoricalDataPage = () => {
                             onClick={() => setIsTagDropdownOpen(!isTagDropdownOpen)}
                             className="min-h-[46px] w-full bg-slate-50 rounded-xl px-3 py-2 flex flex-wrap gap-2 items-center cursor-pointer border-2 border-transparent focus-within:border-indigo-100 hover:bg-slate-100/50 transition-all"
                         >
-                            <TagIcon size={14} className="text-slate-400" />
+                            <TagIcon size={14} className="text-slate-400 flex-shrink-0" />
                             {selectedTags.length > 0 ? (
-                                selectedTags.map(tag => (
-                                    <span key={tag} className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-[10px] font-black text-indigo-600 flex items-center gap-1.5 shadow-sm group/tag">
-                                        {tag}
-                                        <X size={10} className="hover:text-rose-500 transition-colors" onClick={(e) => { e.stopPropagation(); removeTag(tag); }} />
-                                    </span>
-                                ))
+                                <div className="flex flex-wrap gap-1.5 overflow-hidden max-h-[32px]">
+                                    {selectedTags.slice(0, 2).map(tag => (
+                                        <span key={tag} className="bg-white border border-slate-200 px-2 py-0.5 rounded-lg text-[10px] font-black text-indigo-600 flex items-center gap-1 shadow-sm whitespace-nowrap">
+                                            {tag}
+                                            <X size={10} className="hover:text-rose-500 transition-colors" onClick={(e) => { e.stopPropagation(); removeTag(tag); }} />
+                                        </span>
+                                    ))}
+                                    {selectedTags.length > 2 && (
+                                        <span className="text-[10px] font-black text-slate-400 bg-slate-100 px-2 py-0.5 rounded-lg">
+                                            +{selectedTags.length - 2} more
+                                        </span>
+                                    )}
+                                </div>
                             ) : (
-                                <span className="text-xs text-slate-400 font-bold">Select tags to filter...</span>
+                                <span className="text-xs text-slate-400 font-bold">Select tags...</span>
                             )}
-                            <ChevronDown size={14} className={`ml-auto text-slate-400 transition-transform ${isTagDropdownOpen ? 'rotate-180' : ''}`} />
+                            <ChevronDown size={14} className={`ml-auto text-slate-400 transition-transform flex-shrink-0 ${isTagDropdownOpen ? 'rotate-180' : ''}`} />
                         </div>
 
                         {isTagDropdownOpen && (
@@ -297,59 +304,81 @@ const HistoricalDataPage = () => {
                                 </div>
                                 <div className="max-h-64 overflow-y-auto p-2 space-y-4">
 
-                                    {/* Default Section */}
-                                    {filteredTags.default.length > 0 && (
-                                        <div className="space-y-1">
-                                            <p className="px-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">Default Tags</p>
-                                            {filteredTags.default.map(tag => (
+                                    {/* Selected Items (Sticky Top Recommendation) */}
+                                    {selectedTags.length > 0 && tagSearchQuery === '' && (
+                                        <div className="space-y-1 pb-2 border-b border-slate-50">
+                                            <p className="px-2 text-[9px] font-black text-indigo-600 uppercase tracking-widest">Active Selections</p>
+                                            {selectedTags.map(tag => (
                                                 <div
                                                     key={tag}
                                                     onClick={(e) => { e.stopPropagation(); toggleTagSelection(tag); }}
-                                                    className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors ${selectedTags.includes(tag) ? 'bg-indigo-50 text-indigo-700' : 'hover:bg-slate-50 text-slate-600'}`}
+                                                    className="flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors bg-indigo-50 text-indigo-700"
                                                 >
                                                     {tag}
-                                                    {selectedTags.includes(tag) && <Check size={14} />}
+                                                    <Check size={14} />
                                                 </div>
                                             ))}
+                                        </div>
+                                    )}
+
+                                    {/* Categorized List (excluding already shown selected if not searching) */}
+                                    {/* Default Section */}
+                                    {filteredTags.default.filter(t => !selectedTags.includes(t) || tagSearchQuery !== '').length > 0 && (
+                                        <div className="space-y-1">
+                                            <p className="px-2 text-[9px] font-black text-slate-400 uppercase tracking-widest">Default Tags</p>
+                                            {filteredTags.default
+                                                .filter(t => !selectedTags.includes(t) || tagSearchQuery !== '')
+                                                .map(tag => (
+                                                    <div
+                                                        key={tag}
+                                                        onClick={(e) => { e.stopPropagation(); toggleTagSelection(tag); }}
+                                                        className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors ${selectedTags.includes(tag) ? 'bg-indigo-50 text-indigo-700' : 'hover:bg-slate-50 text-slate-600'}`}
+                                                    >
+                                                        {tag}
+                                                        {selectedTags.includes(tag) && <Check size={14} />}
+                                                    </div>
+                                                ))}
                                         </div>
                                     )}
 
                                     {/* MQTT Section */}
-                                    {Object.entries(filteredTags.mqtt).map(([broker, topics]) => (
-                                        <div key={broker} className="space-y-1">
-                                            <p className="px-2 text-[9px] font-black text-emerald-500 uppercase tracking-widest">{broker}</p>
-                                            {topics.map(tag => (
-                                                <div
-                                                    key={tag}
-                                                    onClick={(e) => { e.stopPropagation(); toggleTagSelection(tag); }}
-                                                    className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors ${selectedTags.includes(tag) ? 'bg-emerald-50 text-emerald-700' : 'hover:bg-slate-50 text-slate-600'}`}
-                                                >
-                                                    {tag}
-                                                    {selectedTags.includes(tag) && <Check size={14} className="text-emerald-500" />}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ))}
+                                    {Object.entries(filteredTags.mqtt).map(([broker, topics]) => {
+                                        const visibleTopics = topics.filter(t => !selectedTags.includes(t) || tagSearchQuery !== '');
+                                        if (visibleTopics.length === 0) return null;
+                                        return (
+                                            <div key={broker} className="space-y-1">
+                                                <p className="px-2 text-[9px] font-black text-emerald-500 uppercase tracking-widest">{broker}</p>
+                                                {visibleTopics.map(tag => (
+                                                    <div
+                                                        key={tag}
+                                                        onClick={(e) => { e.stopPropagation(); toggleTagSelection(tag); }}
+                                                        className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors ${selectedTags.includes(tag) ? 'bg-emerald-50 text-emerald-700' : 'hover:bg-slate-50 text-slate-600'}`}
+                                                    >
+                                                        {tag}
+                                                        {selectedTags.includes(tag) && <Check size={14} className="text-emerald-500" />}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        );
+                                    })}
 
                                     {/* Modbus Section */}
-                                    {filteredTags.modbus.length > 0 && (
+                                    {filteredTags.modbus.filter(t => !selectedTags.includes(t) || tagSearchQuery !== '').length > 0 && (
                                         <div className="space-y-1">
                                             <p className="px-2 text-[9px] font-black text-amber-500 uppercase tracking-widest">Modbus Registers</p>
-                                            {filteredTags.modbus.map(tag => (
-                                                <div
-                                                    key={tag}
-                                                    onClick={(e) => { e.stopPropagation(); toggleTagSelection(tag); }}
-                                                    className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors ${selectedTags.includes(tag) ? 'bg-amber-50 text-amber-700' : 'hover:bg-slate-50 text-slate-600'}`}
-                                                >
-                                                    {tag}
-                                                    {selectedTags.includes(tag) && <Check size={14} className="text-amber-500" />}
-                                                </div>
-                                            ))}
+                                            {filteredTags.modbus
+                                                .filter(t => !selectedTags.includes(t) || tagSearchQuery !== '')
+                                                .map(tag => (
+                                                    <div
+                                                        key={tag}
+                                                        onClick={(e) => { e.stopPropagation(); toggleTagSelection(tag); }}
+                                                        className={`flex items-center justify-between px-3 py-2 rounded-lg cursor-pointer text-xs font-bold transition-colors ${selectedTags.includes(tag) ? 'bg-amber-50 text-amber-700' : 'hover:bg-slate-50 text-slate-600'}`}
+                                                    >
+                                                        {tag}
+                                                        {selectedTags.includes(tag) && <Check size={14} className="text-amber-500" />}
+                                                    </div>
+                                                ))}
                                         </div>
-                                    )}
-
-                                    {Object.values(filteredTags).every(v => Array.isArray(v) ? v.length === 0 : Object.keys(v).length === 0) && (
-                                        <div className="p-8 text-center text-[10px] font-bold text-slate-400">No matching tags found</div>
                                     )}
                                 </div>
                             </div>
@@ -357,14 +386,14 @@ const HistoricalDataPage = () => {
                     </div>
 
                     <div className="space-y-2 xl:col-span-1">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Device Source</label>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Source</label>
                         <div className="relative group">
                             <Layers className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-indigo-600 transition-colors" size={14} />
                             <select
                                 name="device"
                                 value={filters.device}
                                 onChange={handleFilterChange}
-                                className="w-full bg-slate-50 border-none rounded-xl h-[46px] pl-10 pr-4 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 transition-all outline-none appearance-none"
+                                className="w-full bg-slate-50 border-none rounded-xl h-[40px] pl-10 pr-4 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 transition-all outline-none appearance-none"
                             >
                                 <option value="">All Sources</option>
                                 {devices.map(d => <option key={d} value={d}>{d}</option>)}
@@ -372,7 +401,7 @@ const HistoricalDataPage = () => {
                         </div>
                     </div>
 
-                   <div className="space-y-2 xl:col-span-2">
+                    <div className="space-y-2 xl:col-span-2">
                         <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Time Range</label>
                         <div className="flex items-center gap-2">
                             <input
@@ -380,7 +409,7 @@ const HistoricalDataPage = () => {
                                 name="startDate"
                                 value={filters.startDate}
                                 onChange={handleFilterChange}
-                                className="w-full bg-slate-50 border-none rounded-xl h-[46px] px-3 text-[10px] font-black text-slate-700 transition-all outline-none focus:ring-2 focus:ring-indigo-100"
+                                className="w-full bg-slate-50 border-none rounded-xl h-[40px] px-3 text-[10px] font-black text-slate-700 transition-all outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                             <span className="text-slate-300 font-bold">-</span>
                             <input
@@ -388,45 +417,48 @@ const HistoricalDataPage = () => {
                                 name="endDate"
                                 value={filters.endDate}
                                 onChange={handleFilterChange}
-                                className="w-full bg-slate-50 border-none rounded-xl h-[46px] px-3 text-[10px] font-black text-slate-700 transition-all outline-none focus:ring-2 focus:ring-indigo-100"
+                                className="w-full bg-slate-50 border-none rounded-xl h-[40px] px-3 text-[10px] font-black text-slate-700 transition-all outline-none focus:ring-2 focus:ring-indigo-100"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-2">
-                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Records Limit</label>
+                        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Limit</label>
                         <select
                             name="limit"
                             value={filters.limit}
                             onChange={handleFilterChange}
-                            className="w-full bg-slate-50 border-none rounded-xl h-[46px] px-4 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 transition-all outline-none appearance-none"
+                            className="w-full bg-slate-50 border-none rounded-xl h-[40px] px-4 text-xs font-bold text-slate-700 focus:ring-4 focus:ring-indigo-50 transition-all outline-none appearance-none"
                         >
-                            <option value="50">50 Records</option>
-                            <option value="100">100 Records</option>
-                            <option value="500">500 Records</option>
-                            <option value="1000">1000 Records</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
                         </select>
                     </div>
 
                 </div>
 
-                <div className="flex items-center justify-between pt-2 border-t border-slate-50">
-                    <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400">
+                <div className="flex items-center justify-between py-0.5 border-t border-slate-50">
+                    <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-400 leading-none">
                         <Clock size={12} />
-                        Showing records <span className="text-indigo-600 font-black">{(currentPage - 1) * filters.limit + 1} - {Math.min(currentPage * filters.limit, totalRecords)}</span> of <span className="text-slate-900 font-black">{totalRecords}</span>
+                        Showing <span className="text-indigo-600 font-black">{(currentPage - 1) * filters.limit + 1}-{Math.min(currentPage * filters.limit, totalRecords)}</span>
+                        of <span className="text-slate-900 font-black">{totalRecords}</span>
                     </div>
+
                     <div className="flex items-center gap-4">
                         <button
                             onClick={resetFilters}
-                            className="text-slate-400 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest transition-all"
+                            className="text-slate-400 hover:text-rose-500 text-[10px] font-black uppercase tracking-widest transition-colors"
                         >
-                            Clear All Filters
+                            Clear Filters
                         </button>
+
                         <button
-                            onClick={() => { setCurrentPage(1); loadData(); }}
-                            className="bg-slate-900 text-white px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest shadow-xl shadow-slate-200 transition-all active:scale-95 flex items-center gap-2"
+                            onClick={() => { setCurrentPage(1); loadData(filters, 1); }}
+                            className="bg-slate-900 text-white px-5 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest shadow-md hover:bg-indigo-600 transition-all active:scale-95 flex items-center gap-1.5"
                         >
-                            <Search size={14} /> Search Data
+                            <Search size={14} /> Execute Search
                         </button>
                     </div>
                 </div>
