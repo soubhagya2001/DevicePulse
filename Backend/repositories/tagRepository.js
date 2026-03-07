@@ -1,8 +1,10 @@
 const { getRedisClient } = require("../db/redisClient");
+const timescaleService = require("../services/timescaleService");
 
 class TagsRepository {
   constructor() {
     this.redisClient = null;
+    this.lastSeenValues = {}; // tag -> value (string)
   }
 
   async getRedisClient() {
@@ -12,11 +14,49 @@ class TagsRepository {
     return this.redisClient;
   }
 
-  // Save latest tag values in Redis hash
-  async saveTags(values) {
+  async saveTag(tag, value, device = 'REDIS_CACHE') {
     const redisClient = await this.getRedisClient();
-    await redisClient.hSet("tags", values);
+    const oldVal = await redisClient.hGet("tags", tag);
+    const newValStr = value.toString();
+
+    // Always update Redis cache
+    await redisClient.hSet("tags", tag, value);
+
+    // 🔥 Historical Logging (Only on Change of Value)
+    // Note: If we use global subscription, we might not need this here. 
+    // But to be safe for internal updates that might not 'publish', we keep it.
+    if (oldVal !== newValStr) {
+      await timescaleService.saveTagData(tag, value, device);
+    }
   }
+
+  // Reactive subscription for external data pushed/published to Redis
+  async startGlobalHistoricalSubscription() {
+    try {
+      const redisClient = await this.getRedisClient();
+      const subscriber = redisClient.duplicate();
+      await subscriber.connect();
+
+      console.log("[TagsRepo] Starting Global Historical Subscription (PSUBSCRIBE *)...");
+
+      await subscriber.pSubscribe('*', async (message, channel) => {
+        // console.log(`[HistoricalLog] Detected change on ${channel}: ${message}`);
+
+        // Skip internal redis channels if any (usually starting with __)
+        if (channel.startsWith('__')) return;
+
+        // Determine device type
+        const device = 'SYSTEM';
+
+        // Log to TimescaleDB
+        await timescaleService.saveTagData(channel, message, device);
+      });
+
+    } catch (err) {
+      console.error("[TagsRepo] Global Subscription Error:", err.message);
+    }
+  }
+
 
   async getTags() {
     const redisClient = await this.getRedisClient();

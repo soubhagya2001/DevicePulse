@@ -1,6 +1,7 @@
 const mqtt = require('mqtt');
 const { getRedisClient } = require('../db/redisClient');
 const MqttRepository = require('../repositories/MqttRepository');
+const tagsRepository = require('../repositories/tagRepository');
 const db = require('../db/db');
 
 class MqttManager {
@@ -51,15 +52,18 @@ class MqttManager {
         });
 
         client.on('message', async (topic, message) => {
-            // console.log(`[MqttManager] Data from ${host} [${topic}]: ${message.toString()}`);
             try {
                 const redis = await getRedisClient();
-                // Publish to Redis so wsServer can pick it up
-                await redis.publish(topic, message.toString());
-                // Also save to 'tags' hash if we want latest values
-                await redis.hSet("tags", topic, message.toString());
+                const valueStr = message.toString();
+
+                // 1. Live Notification
+                await redis.publish(topic, valueStr);
+
+                // 2. Centralized Persistence (Redis Cache + TimescaleDB)
+                const deviceName = conn.broker_name || conn.host || 'MQTT_BROKER';
+                await tagsRepository.saveTag(topic, valueStr, deviceName);
             } catch (err) {
-                console.error('[MqttManager] Redis publish failed:', err.message);
+                console.error('[MqttManager] Data persistence failed:', err.message);
             }
         });
 

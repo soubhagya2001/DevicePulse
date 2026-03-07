@@ -2,6 +2,7 @@ const Modbus = require('jsmodbus');
 const net = require('net');
 const { getRedisClient } = require('../db/redisClient');
 const ModbusRepository = require('../repositories/ModbusRepository');
+const tagsRepository = require('../repositories/tagRepository');
 const db = require('../db/db');
 
 class ModbusManager {
@@ -50,7 +51,7 @@ class ModbusManager {
 
             // Start polling
             connectionInfo.interval = setInterval(() => {
-                this.pollRegisters(id, client, registers);
+                this.pollRegisters(id, client, registers, conn);
             }, this.pollingInterval);
         });
 
@@ -67,7 +68,7 @@ class ModbusManager {
         this.clients.set(id, connectionInfo);
     }
 
-    async pollRegisters(id, client, registers) {
+    async pollRegisters(id, client, registers, sourceInfo) {
         const parsedRegisters = typeof registers === 'string' ? JSON.parse(registers) : registers;
 
         for (const reg of parsedRegisters) {
@@ -88,10 +89,14 @@ class ModbusManager {
                     const value = resp.response._body.values[0]; // Simplified: taking first value
 
                     const redis = await getRedisClient();
-                    await redis.publish(reg.name, value.toString());
-                    await redis.hSet("tags", reg.name, value.toString());
+                    const valueStr = value.toString();
 
-                    // console.log(`[ModbusManager] Polled ${reg.name}: ${value}`);
+                    // 1. Live Notification
+                    await redis.publish(reg.name, valueStr);
+
+                    // 2. Centralized Persistence (Redis Cache + TimescaleDB)
+                    const deviceName = sourceInfo?.broker_name || sourceInfo?.host || 'MODBUS';
+                    await tagsRepository.saveTag(reg.name, valueStr, deviceName);
                 }
             } catch (err) {
                 console.error(`[ModbusManager] Failed to poll ${reg.name} on connection ${id}:`, err.message);

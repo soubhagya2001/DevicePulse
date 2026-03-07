@@ -15,7 +15,6 @@ const ragRoutes = require("./routes/ragRoutes");
 const modbusRoutes = require("./routes/modbusRoutes");
 const alertRoutes = require("./routes/alertRoutes");
 const arRoutes = require("./routes/arRoutes");
-const { generateValueAndStoreInReddis } = require("./utils/dataGenerator");
 const wsRedisServer = require("./connections/wsServer");
 const { fetchGraphConfig } = require("./services/graphService");
 console.log("[App] Initializing server components");
@@ -64,16 +63,16 @@ modbusManager.init();
 // Initialize Alert Monitoring
 const alertService = require("./services/alertService");
 alertService.init(); // Starts rule caching and Redis subscription
-// setInterval(() => alertService.checkAllAlerts(), 2000); // Check every 5 seconds
+
+// Start real-time historical data subscription for all tags (Default protocol + External)
+const tagsService = require("./services/tagService");
+tagsService.startHistoricalSubscription();
 
 const port = process.env.PORT || 3000;
 const server = app.listen(port, () => {
   console.log(`[App] Server started on port ${port}`);
 });
 
-
-// Generate values and store in Redis every 3 seconds
-// setInterval(generateValueAndStoreInReddis, 3000);
 
 // Graceful shutdown
 ["SIGINT", "SIGTERM"].forEach(signal => {
