@@ -4,18 +4,18 @@ const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(() => {
-    const savedUser = localStorage.getItem('ashley_user');
+    const savedUser = localStorage.getItem('DevicePulse_user');
     return savedUser ? JSON.parse(savedUser) : null;
   });
 
   const login = (userData) => {
     setUser(userData);
-    localStorage.setItem('ashley_user', JSON.stringify(userData));
+    localStorage.setItem('DevicePulse_user', JSON.stringify(userData));
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('ashley_user');
+    localStorage.removeItem('DevicePulse_user');
   };
 
   return (

@@ -63,7 +63,7 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
         className={`flex items-center p-4 border-b border-gray-700 
     ${collapsed ? 'justify-center' : 'justify-between'}`}
       >
-        {!collapsed && <span className="text-xl font-bold tracking-tight">Ashley AI</span>}
+        {!collapsed && <span className="text-xl font-bold tracking-tight">DevicePulse AI</span>}
         <button
           onClick={toggleSidebar}
           className="p-2 rounded-md hover:bg-gray-600 transition-colors"
@@ -158,7 +158,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
       <div className="flex flex-col">
         <h1 className="text-2xl font-bold text-gray-900 leading-tight">{currentPage}</h1>
         <div className="flex items-center text-xs text-gray-500 mt-1">
-          <span className="hover:text-indigo-600 cursor-pointer transition-colors" onClick={() => window.location.href = '/home'}>Ashley AI</span>
+          <span className="hover:text-indigo-600 cursor-pointer transition-colors" onClick={() => window.location.href = '/home'}>DevicePulse AI</span>
           <span className="mx-2">/</span>
           <span className="font-medium text-indigo-600">{currentPage}</span>
         </div>
@@ -226,7 +226,7 @@ const Layout = () => {
       <div className="flex items-center justify-center h-screen bg-gray-50">
         <div className="flex flex-col items-center">
           <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="mt-4 text-gray-500 font-medium animate-pulse">Initializing Ashley AI...</p>
+          <p className="mt-4 text-gray-500 font-medium animate-pulse">Initializing DevicePulse AI...</p>
         </div>
       </div>
     );

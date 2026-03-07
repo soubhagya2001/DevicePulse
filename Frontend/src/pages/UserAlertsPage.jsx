@@ -176,7 +176,7 @@ export default function UserAlertsPage() {
 
 
     return (
-        <div className="p-8 h-full flex flex-col gap-8 bg-gray-50/30">
+        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             {/* Header Section */}
             <div className="flex items-center justify-between">
                 <div className="flex flex-col">
@@ -205,7 +205,7 @@ export default function UserAlertsPage() {
                     showSerialNumber={false}
                     showActions
                     pageSize={8}
-                    tableHeight="h-[48rem]"
+                    tableHeight="h-[32rem]"
                     onDelete={handleDelete}
                     onEdit={handleEdit}
                 />

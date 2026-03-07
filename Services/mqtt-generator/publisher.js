@@ -8,9 +8,9 @@ const PASSWORD = process.env.PASSWORD || null;
 
 // Topics to publish to
 const TOPICS = [
-    'ashley/test/temperature',
-    'ashley/test/humidity',
-    'ashley/test/pressure'
+    'DevicePulse/test/temperature',
+    'DevicePulse/test/humidity',
+    'DevicePulse/test/pressure'
 ];
 
 const client = mqtt.connect(BROKER_URL, {

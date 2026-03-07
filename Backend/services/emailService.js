@@ -20,7 +20,7 @@ class EmailService {
         }
 
         const mailOptions = {
-            from: `"Ashley AI Alerts" <${process.env.EMAIL_USER}>`,
+            from: `"DevicePulse AI Alerts" <${process.env.EMAIL_USER}>`,
             to,
             subject,
             text,

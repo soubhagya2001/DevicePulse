@@ -195,17 +195,17 @@ export default function ArManagement() {
     return (
         <div className="space-y-8 h-full flex flex-col">
             {/* Header Card */}
-            <div className="bg-white rounded-[2.5rem] p-10 shadow-sm border border-gray-100 relative overflow-hidden group">
+            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 relative overflow-hidden group">
                 <div className="absolute right-0 top-0 w-64 h-64 bg-indigo-50 rounded-full -mr-32 -mt-32 transition-transform group-hover:scale-110 duration-700 opacity-50" />
 
-                <div className="relative flex justify-between items-center flex-wrap gap-6">
-                    <div className="flex gap-6 items-center">
-                        <div className="w-20 h-20 bg-indigo-600 rounded-3xl flex items-center justify-center text-white shadow-2xl shadow-indigo-200 rotate-3 group-hover:rotate-0 transition-transform">
-                            <Database size={36} />
+                <div className="relative flex justify-between items-center flex-wrap gap-4">
+                    <div className="flex gap-4 items-center">
+                        <div className="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-indigo-100 rotate-2 group-hover:rotate-0 transition-transform">
+                            <Database size={24} />
                         </div>
                         <div>
-                            <h2 className="text-4xl font-black text-gray-900 tracking-tighter leading-none mb-2">AR Tag Registry</h2>
-                            <p className="text-gray-400 font-bold max-w-md leading-relaxed text-sm">
+                            <h2 className="text-2xl font-black text-gray-900 tracking-tighter leading-none mb-1">AR Tag Registry</h2>
+                            <p className="text-gray-400 font-bold max-w-md leading-tight text-[11px]">
                                 Manage your geo-spatially mapped industrial signals and environmental tags.
                             </p>
                         </div>
@@ -229,8 +229,8 @@ export default function ArManagement() {
             </div>
 
             {/* Table Section */}
-            <div className="flex-1 bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden flex flex-col p-8">
-                <div className="flex items-center justify-between mb-8">
+            <div className="flex-1 bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden flex flex-col p-6">
+                <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-4 bg-gray-50 border border-gray-100 px-6 py-3 rounded-2xl w-full max-w-md focus-within:ring-2 focus-within:ring-indigo-200 transition-all">
                         <Search size={18} className="text-gray-400" />
                         <input

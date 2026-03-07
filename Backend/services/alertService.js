@@ -158,7 +158,7 @@ class AlertService {
                 if (rule.notify_email) {
                     const user = await this.userRepository.findById(rule.user_id);
                     if (user && user.email) {
-                        const subject = `[Ashley AI] Alert Triggered: ${rule.name}`;
+                        const subject = `[DevicePulse AI] Alert Triggered: ${rule.name}`;
                         const text = `The alert rule "${rule.name}" met its condition: ${rule.condition_expression}\nCurrent values: ${JSON.stringify(context)}`;
                         emailService.sendAlertEmail(user.email, subject, text).catch(e => console.error("[AlertService] Email failed:", e.message));
                     }
