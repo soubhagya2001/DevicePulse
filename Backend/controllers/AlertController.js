@@ -50,6 +50,18 @@ class AlertController {
             res.status(500).json({ error: error.message });
         }
     }
+
+    async getAlertById(req, res) {
+        try {
+            const id = req.params.id;
+            const alert = await alertService.getAlertById(id);
+            if (!alert) return res.status(404).json({ error: "Alert not found" });
+            res.json(alert);
+        } catch (error) {
+            console.error("[AlertController] getAlertById error:", error.message);
+            res.status(500).json({ error: error.message });
+        }
+    }
 }
 
 module.exports = new AlertController();

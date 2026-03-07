@@ -14,4 +14,7 @@ router.delete("/rules/:id", (req, res) => alertController.deleteAlert(req, res))
 // PUT update an alert rule
 router.put("/rules", (req, res) => alertController.updateAlert(req, res));
 
+// GET a single alert rule
+router.get("/rules/single/:id", (req, res) => alertController.getAlertById(req, res));
+
 module.exports = router;

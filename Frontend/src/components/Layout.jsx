@@ -135,6 +135,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
     '/user-alerts': 'User Alerts',
     '/ar-mode': 'AR Experience',
     '/ar-management': 'AR Tag Management',
+    '/alert-builder': 'Alert Builder',
   };
 
   const currentPage = pageTitles[location.pathname] || 'Dashboard';

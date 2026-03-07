@@ -275,6 +275,11 @@ export async function updateAlert(payload) {
   }).then(res => res.json());
 }
 
+export async function getAlertById(id) {
+  const res = await fetch(`${API}/alerts/rules/single/${id}`);
+  return res.json();
+}
+
 // AR Mappings
 export async function createArMapping(payload) {
   return fetch(`${API}/ar/mappings`, {

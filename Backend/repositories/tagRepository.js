@@ -21,7 +21,7 @@ class TagsRepository {
   async getTags() {
     const redisClient = await this.getRedisClient();
     const tags = await redisClient.hGetAll("tags");
-    return Object.keys(tags) || [];
+    return tags || {};
   }
 
   async getTagValue(tag) {

@@ -29,7 +29,7 @@ class AlertRepository {
     }
 
     async updateAlertRule(id, updates) {
-        const { name, condition_expression, is_active, notify_email , modified_by } = updates;
+        const { name, condition_expression, is_active, notify_email, modified_by } = updates;
         const query = `
       UPDATE alert_rules
       SET name = COALESCE($1, name),
@@ -50,6 +50,12 @@ class AlertRepository {
         const query = "DELETE FROM alert_rules WHERE id = $1";
         const result = await this.db.query(query, [id]);
         return result.rowCount > 0;
+    }
+
+    async getAlertById(id) {
+        const query = "SELECT * FROM alert_rules WHERE id = $1";
+        const result = await this.db.query(query, [id]);
+        return result.rows[0];
     }
 }
 

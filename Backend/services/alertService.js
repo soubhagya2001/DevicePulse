@@ -175,6 +175,10 @@ class AlertService {
         if (success) await this.refreshRules();
         return success;
     }
+
+    async getAlertById(id) {
+        return await this.repository.getAlertById(id);
+    }
 }
 
 module.exports = new AlertService();
