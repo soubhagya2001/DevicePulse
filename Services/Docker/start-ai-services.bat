@@ -21,6 +21,9 @@ docker start redis >nul 2>&1
 echo Starting ChromaDB container...
 docker start chromadb >nul 2>&1
 
+echo Starting TimeScaleDB container...
+docker start timescaledb >nul 2>&1
+
 echo Done! Services are running.
 timeout /t 2 >nul
 exit
