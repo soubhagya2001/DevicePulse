@@ -39,6 +39,7 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
     { icon: <FaFileAlt />, label: 'Chart Generation', path: '/chart-generation' },
     { icon: <FaFileAlt />, label: 'Rag Chat', path: '/rag-chat' },
     { icon: <FaBell />, label: 'User Alerts', path: '/user-alerts' },
+    { icon: <FaDatabase />, label: 'Historical Data', path: '/history' },
     { icon: <FaVideo />, label: 'AR Mode', path: '/ar-mode' },
     { icon: <FaVrCardboard />, label: 'AR Management', path: '/ar-management' },
   ];
@@ -136,6 +137,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
     '/ar-mode': 'AR Experience',
     '/ar-management': 'AR Tag Management',
     '/alert-builder': 'Alert Builder',
+    '/history': 'Historical Data',
   };
 
   const currentPage = pageTitles[location.pathname] || 'Dashboard';
@@ -185,7 +187,7 @@ export const Topbar = ({ userName, onLogoutClick }) => {
               <p className="text-sm font-bold text-gray-800 truncate">{userName}</p>
             </div>
             <div className="p-2">
-              
+
               <button
                 className="flex items-center w-full px-3 py-2.5 hover:bg-rose-50 text-rose-600 text-sm rounded-lg transition-colors font-medium text-left"
                 onClick={onLogoutClick}

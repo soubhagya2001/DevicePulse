@@ -354,3 +354,14 @@ export async function loginUser(formData) {
 
 
 
+// Historical Data
+export async function fetchHistoricalData(filters = {}) {
+  const query = new URLSearchParams(filters).toString();
+  const res = await fetch(`${API}/history/data?${query}`);
+  return res.json();
+}
+
+export async function fetchHistoricalDevices() {
+  const res = await fetch(`${API}/history/devices`);
+  return res.json();
+}
