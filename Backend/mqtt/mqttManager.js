@@ -56,12 +56,22 @@ class MqttManager {
                 const redis = await getRedisClient();
                 const valueStr = message.toString();
 
+                let value;
+                try {
+                    const parsed = JSON.parse(valueStr);
+                    value = parsed.value !== undefined ? parsed.value : valueStr;
+                } catch (e) {
+                    value = valueStr;
+                }
+
+                const cleanValueStr = String(value);
+
                 // 1. Live Notification
-                await redis.publish(topic, valueStr);
+                await redis.publish(topic, cleanValueStr);
 
                 // 2. Centralized Persistence (Redis Cache + TimescaleDB)
                 const deviceName = conn.broker_name || conn.host || 'MQTT_BROKER';
-                await tagsRepository.saveTag(topic, valueStr, deviceName);
+                await tagsRepository.saveTag(topic, cleanValueStr, deviceName);
             } catch (err) {
                 console.error('[MqttManager] Data persistence failed:', err.message);
             }

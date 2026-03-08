@@ -8,7 +8,7 @@
   "tags": [
     {
       "name": "Temperature",
-      "topic": "factory/machine1/temperature",
+      "topic": "Mqtt/Machine1/Temperature",
       "type": "int",
       "simulation": "random",
       "interval": 2,
@@ -17,7 +17,7 @@
     },
     {
       "name": "Pressure",
-      "topic": "factory/machine1/pressure",
+      "topic": "Mqtt/Machine1/Pressure",
       "type": "int",
       "simulation": "increment",
       "interval": 3,
@@ -26,7 +26,7 @@
     },
     {
       "name": "MotorStatus",
-      "topic": "factory/machine1/motor",
+      "topic": "Mqtt/Machine1/MotorStatus",
       "type": "bool",
       "simulation": "toggle",
       "interval": 5

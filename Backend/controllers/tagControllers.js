@@ -4,7 +4,7 @@ class TagController {
   async getTags(req, res) {
     try {
       const tags = await tagsService.getAllTags();
-      console.log("sending tags : ", tags);
+      // console.log("sending tags : ", tags);
       res.json(tags);
     } catch (err) {
       console.error(err);

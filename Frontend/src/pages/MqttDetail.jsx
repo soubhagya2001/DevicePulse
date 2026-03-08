@@ -126,7 +126,7 @@ export default function MqttDetail() {
             </div>
 
             {/* Scrollable Content */}
-            <div className="flex-1 overflow-y-auto p-6 md:p-8 bg-[#F9FAFB]">
+            <div className="flex-1 overflow-y-auto pt-6 md:pt-8 bg-[#F9FAFB]">
                 {viewMode === 'card' ? (
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                         {topics.map((topic, idx) => (

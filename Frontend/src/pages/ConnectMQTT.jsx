@@ -200,7 +200,7 @@ const ConnectMQTT = () => {
       )}
 
       {/* Grid Section */}
-      <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8 flex flex-col min-h-[400px]">
+      <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8 flex flex-col ">
         <div className="mb-8">
           <h3 className="text-lg font-black text-slate-900 leading-none">Protocol Archives</h3>
           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">Overview of registered MQTT broker instances</p>
@@ -266,7 +266,7 @@ const ConnectMQTT = () => {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
+                  {/* <div className="space-y-2">
                     <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Subscription Metrics</span>
                     <div className="flex flex-wrap gap-2">
                       {(Array.isArray(b.topics) ? b.topics : (typeof b.topics === 'string' ? b.topics.split(',') : [])).slice(0, 4).map((topic, idx) => (
@@ -280,7 +280,7 @@ const ConnectMQTT = () => {
                         </div>
                       )}
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             ))}
