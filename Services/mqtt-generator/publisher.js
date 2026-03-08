@@ -2,15 +2,15 @@ const mqtt = require('mqtt');
 
 // --- Configuration ---
 const BROKER_URL = process.env.BROKER_URL || 'mqtt://broker.hivemq.com:1883';
-const CLIENT_ID = `test_generator_${Math.random().toString(16).slice(2, 8)}`;
+const CLIENT_ID = `DevicePulse_HiveMQ_MQTT_Generator`;
 const USERNAME = process.env.USERNAME || null;
 const PASSWORD = process.env.PASSWORD || null;
 
 // Topics to publish to
 const TOPICS = [
-    'DevicePulse/test/temperature',
-    'DevicePulse/test/humidity',
-    'DevicePulse/test/pressure'
+    'HiveMQ/Line1/Temperature',
+    'HiveMQ/Line1/Humidity',
+    'HiveMQ/Line1/Pressure'
 ];
 
 const client = mqtt.connect(BROKER_URL, {
@@ -19,6 +19,10 @@ const client = mqtt.connect(BROKER_URL, {
     password: PASSWORD || undefined,
     reconnectPeriod: 5000,
 });
+
+function randomInRange(min, max) {
+    return (Math.random() * (max - min) + min).toFixed(2);
+}
 
 client.on('connect', () => {
     console.log(`✅ Connected to MQTT Broker: ${BROKER_URL}`);
@@ -29,12 +33,14 @@ client.on('connect', () => {
     setInterval(() => {
         TOPICS.forEach(topic => {
             let value;
-            if (topic.includes('temperature')) {
-                value = (Math.random() * 10 + 20).toFixed(2); // 20-30
-            } else if (topic.includes('humidity')) {
-                value = (Math.random() * 20 + 40).toFixed(2); // 40-60
+           const t = topic.toLowerCase();
+
+            if (t.includes('temperature')) {
+                value = randomInRange(20, 30);
+            } else if (t.includes('humidity')) {
+                value = randomInRange(40, 60);
             } else {
-                value = (Math.random() * 5 + 1010).toFixed(2); // 1010-1015
+                value = randomInRange(1010, 1015);
             }
 
             client.publish(topic, value.toString(), { qos: 0 }, (err) => {
