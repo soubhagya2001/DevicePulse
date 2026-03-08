@@ -44,12 +44,8 @@ const Home = () => {
 
   // Stop camera on mount (ensures cleanup after login/signup)
   useEffect(() => {
-    const stopAllCameras = async () => {
+    const stopAllCameras = () => {
       try {
-        const mediaStreams = await navigator.mediaDevices.getUserMedia({ video: true }).catch(() => null);
-        if (mediaStreams) {
-          mediaStreams.getTracks().forEach(track => track.stop());
-        }
         if (window.localStream) {
           window.localStream.getTracks().forEach(track => track.stop());
           window.localStream = null;
@@ -192,11 +188,11 @@ const Home = () => {
     return { chartData, kpis };
   }, [historicalData]);
 
-  const KPICard = ({ title, value, unit, icon: Icon, color, trend }) => (
+  const KPICard = ({ title, value, unit, icon: IconComponent, color, trend }) => (
     <div className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-md transition-all group">
       <div className="flex items-center justify-between mb-4">
         <div className={`p-3 rounded-2xl ${color} bg-opacity-10`}>
-          <Icon size={20} className={color.replace('bg-', 'text-')} />
+          {IconComponent && <IconComponent size={20} className={color.replace('bg-', 'text-')} />}
         </div>
         {trend && (
           <div className={`flex items-center gap-1 text-[10px] font-black px-2 py-1 rounded-full ${trend > 0 ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>

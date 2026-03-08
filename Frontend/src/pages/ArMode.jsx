@@ -86,13 +86,18 @@ export default function ArMode() {
 
     // Start Camera
     useEffect(() => {
-        let currentVideo = videoRef.current;
+        let activeStream = null;
+
         const startCamera = async () => {
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: 'environment' },
                     audio: false
                 });
+
+                activeStream = stream;
+                window.localStream = stream; // Store globally for cross-page cleanup fallback
+
                 if (videoRef.current) {
                     videoRef.current.srcObject = stream;
                 }
@@ -104,8 +109,11 @@ export default function ArMode() {
         startCamera();
 
         return () => {
-            if (currentVideo && currentVideo.srcObject) {
-                currentVideo.srcObject.getTracks().forEach(track => track.stop());
+            if (activeStream) {
+                activeStream.getTracks().forEach(track => track.stop());
+            }
+            if (window.localStream === activeStream) {
+                window.localStream = null;
             }
         };
     }, []);
