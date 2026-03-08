@@ -9,7 +9,7 @@
         },
         {
             "name": "Modbus Data Simulator",
-            "enabled": false,
+            "enabled": true,
             "type": "node",
             "path": "E:\\Ashley\\Services\\Modbus-Data-Simulator\\server.js",
             "command": "node server.js"

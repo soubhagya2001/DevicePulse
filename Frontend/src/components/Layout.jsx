@@ -27,21 +27,21 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
     { icon: <FaHome />, label: 'Home', path: '/home' },
     {
       icon: <FaDatabase />,
-      label: 'Tag Connections',
+      label: 'Telemetric Nodes',
       isDropdown: true,
       open: connectionsOpen,
       setOpen: setConnectionsOpen,
       subItems: [
-        { icon: <FaChartBar />, label: 'Connect MQTT', path: '/connect-mqtt' },
-        { icon: <FaCog />, label: 'Connect Modbus', path: '/connect-modbus' },
+        { icon: <FaChartBar />, label: 'MQTT Gateways', path: '/connect-mqtt' },
+        { icon: <FaCog />, label: 'Modbus TCP', path: '/connect-modbus' },
       ]
     },
-    { icon: <FaFileAlt />, label: 'Chart Generation', path: '/chart-generation' },
-    { icon: <FaFileAlt />, label: 'Rag Chat', path: '/rag-chat' },
-    { icon: <FaBell />, label: 'User Alerts', path: '/user-alerts' },
-    { icon: <FaDatabase />, label: 'Historical Data', path: '/history' },
-    { icon: <FaVideo />, label: 'AR Mode', path: '/ar-mode' },
-    { icon: <FaVrCardboard />, label: 'AR Management', path: '/ar-management' },
+    { icon: <FaFileAlt />, label: 'Analytics Engine', path: '/chart-generation' },
+    { icon: <FaFileAlt />, label: 'Intelligence RAG', path: '/rag-chat' },
+    { icon: <FaBell />, label: 'Alert Registry', path: '/user-alerts' },
+    { icon: <FaDatabase />, label: 'Historical Archives', path: '/history' },
+    { icon: <FaVideo />, label: 'AR Experience', path: '/ar-mode' },
+    { icon: <FaVrCardboard />, label: 'Asset Management', path: '/ar-management' },
   ];
 
   const handleItemClick = (item) => {
@@ -55,68 +55,75 @@ export const Sidebar = ({ collapsed, toggleSidebar }) => {
 
   return (
     <div
-      className={`h-full flex flex-col bg-gradient-to-b from-gray-900 to-gray-700 text-white shadow-lg transition-all duration-300
-        ${collapsed ? 'w-20' : 'w-64'}`}
+      className={`h-full flex flex-col bg-gradient-to-b from-[#0F172A] to-[#1E293B] text-slate-300 shadow-2xl transition-all duration-500 ease-in-out border-r border-slate-800
+        ${collapsed ? 'w-[80px]' : 'w-[280px]'}`}
     >
-      {/* Top Section */}
+      {/* Top Branding Section */}
       <div
-        className={`flex items-center p-4 border-b border-gray-700 
+        className={`flex items-center p-8 border-b border-slate-800/50 
     ${collapsed ? 'justify-center' : 'justify-between'}`}
       >
-        {!collapsed && <span className="text-xl font-bold tracking-tight">DevicePulse AI</span>}
+        {!collapsed && (
+          <div className="flex flex-col">
+            <span className="text-xl font-black text-white tracking-widest uppercase italic">DEVICE</span>
+            <span className="text-[10px] font-bold text-indigo-400 tracking-[0.3em] uppercase -mt-1 ml-0.5">Pulse v2.0</span>
+          </div>
+        )}
         <button
           onClick={toggleSidebar}
-          className="p-2 rounded-md hover:bg-gray-600 transition-colors"
+          className="p-2.5 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all active:scale-90"
         >
-          {collapsed ? <FaBars /> : <FaChevronLeft />}
+          {collapsed ? <FaBars size={18} /> : <FaChevronLeft size={16} />}
         </button>
       </div>
 
       {/* Navigation Menu */}
-      <div className="flex-1 mt-4 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-gray-600">
-        <ul className="px-2 space-y-1">
+      <div className="flex-1 mt-6 overflow-y-auto no-scrollbar px-4 pb-8">
+        <div className="space-y-1">
           {menuItems.map((item, idx) => {
             const isActive = location.pathname === item.path || (item.subItems?.some(si => si.path === location.pathname));
 
             return (
-              <li key={idx} className="flex flex-col">
+              <div key={idx} className="flex flex-col">
                 <div
                   onClick={() => handleItemClick(item)}
                   title={collapsed ? item.label : ''}
-                  className={`flex items-center p-3 rounded-lg cursor-pointer transition-all duration-200
-                    ${isActive && !item.isDropdown ? 'bg-indigo-600 text-white shadow-md' : 'hover:bg-gray-700 text-gray-300 hover:text-white'}
-                    ${collapsed ? 'justify-center' : 'space-x-3'}`}
+                  className={`flex items-center p-3.5 rounded-2xl cursor-pointer transition-all duration-300 group
+                    ${isActive && !item.isDropdown ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'hover:bg-slate-800/50 text-slate-400 hover:text-slate-100'}
+                    ${collapsed ? 'justify-center' : 'space-x-4'}`}
                 >
-                  <span className={`text-lg ${isActive ? 'text-white' : 'text-indigo-400'}`}>{item.icon}</span>
-                  {!collapsed && <span className="flex-1 font-medium">{item.label}</span>}
+                  <span className={`text-lg transition-transform group-hover:scale-110 ${isActive ? 'text-white' : 'text-slate-500'}`}>{item.icon}</span>
+                  {!collapsed && <span className="flex-1 text-[13px] font-black uppercase tracking-widest">{item.label}</span>}
                   {!collapsed && item.isDropdown && (
-                    item.open ? <FaChevronUp size={12} /> : <FaChevronDown size={12} />
+                    <div className={`transition-transform duration-300 ${item.open ? 'rotate-180' : ''}`}>
+                      <FaChevronDown size={10} className="text-slate-600" />
+                    </div>
                   )}
                 </div>
 
-                {/* Submenu */}
+                {/* Submenu with animation */}
                 {!collapsed && item.isDropdown && item.open && (
-                  <ul className="mt-1 ml-4 space-y-1 border-l border-gray-600 pl-4">
+                  <div className="mt-2 ml-4 space-y-1 border-l-2 border-slate-800 pl-4 animate-in slide-in-from-left-2 duration-300">
                     {item.subItems.map((sub, sIdx) => {
                       const isSubActive = location.pathname === sub.path;
                       return (
-                        <li
+                        <div
                           key={sIdx}
                           onClick={() => navigate(sub.path)}
-                          className={`flex items-center p-2 rounded-md cursor-pointer transition-colors text-sm
-                            ${isSubActive ? 'bg-indigo-500/20 text-indigo-300 font-bold' : 'text-gray-400 hover:text-white hover:bg-gray-700/50'}`}
+                          className={`flex items-center p-2.5 rounded-xl cursor-pointer transition-all text-[11px] font-black uppercase tracking-widest
+                            ${isSubActive ? 'text-indigo-400 bg-indigo-500/5' : 'text-slate-500 hover:text-slate-200'}`}
                         >
-                          <span className="mr-3 text-base opacity-75">{sub.icon}</span>
+                          <span className={`mr-3 text-sm ${isSubActive ? 'text-indigo-400' : 'text-slate-600'}`}>{sub.icon}</span>
                           <span>{sub.label}</span>
-                        </li>
+                        </div>
                       );
                     })}
-                  </ul>
+                  </div>
                 )}
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </div>
       </div>
     </div>
   );
@@ -128,16 +135,16 @@ export const Topbar = ({ userName, onLogoutClick }) => {
   const location = useLocation();
 
   const pageTitles = {
-    '/home': 'Home',
-    '/connect-mqtt': 'Connect MQTT',
-    '/connect-modbus': 'Connect Modbus',
-    '/chart-generation': 'Chart Generation',
-    '/rag-chat': 'Rag Chat',
-    '/user-alerts': 'User Alerts',
+    '/home': 'Control Center',
+    '/connect-mqtt': 'MQTT Gateways',
+    '/connect-modbus': 'Modbus TCP',
+    '/chart-generation': 'Analytics Engine',
+    '/rag-chat': 'Intelligence RAG',
+    '/user-alerts': 'Alert Registry',
     '/ar-mode': 'AR Experience',
-    '/ar-management': 'AR Tag Management',
+    '/ar-management': 'Asset Management',
     '/alert-builder': 'Alert Builder',
-    '/history': 'Historical Data',
+    '/history': 'Historical Archives',
   };
 
   const currentPage = pageTitles[location.pathname] || 'Dashboard';
@@ -153,49 +160,44 @@ export const Topbar = ({ userName, onLogoutClick }) => {
   }, []);
 
   return (
-    <div className="flex items-center justify-between bg-white shadow-sm border-b border-gray-100 px-8 py-4 relative z-20">
-      {/* Left side: Page title */}
+    <div className="flex items-center justify-between bg-white/80 backdrop-blur-xl border-b border-slate-100 px-10 py-5 sticky top-0 z-30">
+      {/* Left side: Animated Breadcrumbs */}
       <div className="flex flex-col">
-        <h1 className="text-2xl font-bold text-gray-900 leading-tight">{currentPage}</h1>
-        <div className="flex items-center text-xs text-gray-500 mt-1">
-          <span className="hover:text-indigo-600 cursor-pointer transition-colors" onClick={() => window.location.href = '/home'}>DevicePulse AI</span>
-          <span className="mx-2">/</span>
-          <span className="font-medium text-indigo-600">{currentPage}</span>
+        <h1 className="text-2xl font-black text-slate-900 tracking-tight leading-none uppercase italic">{currentPage}</h1>
+        <div className="flex items-center text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 mt-2">
+          <span className="hover:text-indigo-600 cursor-pointer transition-colors" onClick={() => window.location.href = '/home'}>Pulse</span>
+          <span className="mx-3 text-[8px] opacity-30">/</span>
+          <span className="text-indigo-600 italic">Instance_Active</span>
         </div>
       </div>
 
-      {/* Right side: User menu */}
-      <div className="flex items-center space-x-4">
-        <div
-          className="flex items-center space-x-3 bg-gray-50 hover:bg-gray-100 p-2 pl-3 pr-4 rounded-full cursor-pointer transition-all border border-gray-200 group"
+      {/* Right side: Compact User Profile */}
+      <div className="relative">
+        <button
+          className="flex items-center gap-3 bg-slate-50 hover:bg-indigo-50 p-1.5 rounded-full cursor-pointer transition-all border border-slate-200/50 group"
           onClick={() => setShowMenu(!showMenu)}
         >
-          <div className="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 font-bold group-hover:bg-indigo-600 group-hover:text-white transition-all">
+          <div className="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center text-white font-black text-xs shadow-lg shadow-indigo-100 group-hover:scale-105 transition-transform">
             {userName ? userName[0].toUpperCase() : 'U'}
           </div>
-          <span className="font-semibold text-gray-700 text-sm">{userName || 'User'}</span>
-          <FaChevronDown size={10} className={`text-gray-400 transition-transform ${showMenu ? 'rotate-180' : ''}`} />
-        </div>
+          <div className="flex flex-col text-left pr-3 hidden lg:flex">
+            <span className="text-[9px] font-black text-slate-900 uppercase tracking-tight">{userName || 'User'}</span>
+            <span className="text-[7px] font-bold text-slate-400 uppercase tracking-tighter -mt-0.5">Administrator</span>
+          </div>
+        </button>
 
         {showMenu && (
           <div
             ref={menuRef}
-            className="absolute right-8 top-20 bg-white border border-gray-100 rounded-2xl shadow-xl w-56 z-50 overflow-hidden animate-in fade-in zoom-in duration-200"
+            className="absolute right-0 top-full mt-3 bg-white border border-slate-100 rounded-2xl shadow-2xl w-52 z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-300"
           >
-            <div className="px-4 py-3 border-b border-gray-50 bg-gray-50/50">
-              <p className="text-xs text-gray-500">Logged in as</p>
-              <p className="text-sm font-bold text-gray-800 truncate">{userName}</p>
-            </div>
             <div className="p-2">
-
               <button
-                className="flex items-center w-full px-3 py-2.5 hover:bg-rose-50 text-rose-600 text-sm rounded-lg transition-colors font-medium text-left"
+                className="flex items-center w-full px-4 py-3 hover:bg-rose-50 text-rose-500 text-[10px] font-black uppercase tracking-widest rounded-xl transition-all group"
                 onClick={onLogoutClick}
               >
-                <div className="w-8 h-8 flex items-center justify-center mr-2 bg-rose-100 rounded-md text-rose-500">
-                  <FaSignOutAlt />
-                </div>
-                Logout
+                <FaSignOutAlt size={12} className="mr-3 opacity-40 group-hover:opacity-100 transition-opacity" />
+                Sign Out
               </button>
             </div>
           </div>
@@ -223,22 +225,22 @@ const Layout = () => {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50">
+      <div className="flex items-center justify-center h-screen bg-slate-900">
         <div className="flex flex-col items-center">
-          <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-          <p className="mt-4 text-gray-500 font-medium animate-pulse">Initializing DevicePulse AI...</p>
+          <div className="w-16 h-16 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin shadow-2xl shadow-indigo-500/20"></div>
+          <p className="mt-6 text-slate-400 text-[11px] font-black uppercase tracking-[0.4em] animate-pulse">Synchronizing Core...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden">
+    <div className="flex h-screen bg-[#F8FAFC] overflow-hidden selection:bg-indigo-100 selection:text-indigo-900">
       <Sidebar collapsed={collapsed} toggleSidebar={() => setCollapsed(!collapsed)} />
       <div className="flex-1 flex flex-col min-w-0">
         <Topbar userName={user?.name} onLogoutClick={handleLogout} />
-        <main className="flex-1 overflow-auto bg-[#F9FAFB] p-4 lg:p-8">
-          <div className="max-w-full mx-auto h-full">
+        <main className="flex-1 overflow-auto bg-[#F8FAFC] p-6 lg:p-10">
+          <div className="max-w-[1600px] mx-auto h-full">
             <Outlet />
           </div>
         </main>

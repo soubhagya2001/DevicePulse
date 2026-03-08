@@ -90,6 +90,7 @@ const Home = () => {
         endDate: dateRange.end,
         limit: 5000
       });
+      console.log(`[Dashboard] Fetched ${result.rows?.length || 0} telemetry rows`);
       setHistoricalData(result.rows || []);
     } catch (err) {
       console.error("Dashboard data fetch failed:", err);

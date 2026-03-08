@@ -3,7 +3,7 @@
   "slaveId": 1,
   "tags": [
     {
-      "name": "Temperature",
+      "name": "ModbusSimulator/Temperature",
       "address": 0,
       "type": "int",
       "simulation": "random",
@@ -12,7 +12,7 @@
       "max": 40
     },
     {
-      "name": "Pressure",
+      "name": "ModbusSimulator/Pressure",
       "address": 1,
       "type": "int",
       "simulation": "increment",
@@ -21,7 +21,7 @@
       "step": 5
     },
     {
-      "name": "MotorStatus",
+      "name": "ModbusSimulator/MotorStatus",
       "address": 2,
       "type": "bool",
       "simulation": "toggle",

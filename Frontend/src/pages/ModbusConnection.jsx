@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { connectToModbus, getUserModbusBrokers, deleteModbusConnection } from '../api';
 import { useAuth } from '../context/AuthContext';
-import { Trash2, Plus, Server, CheckCircle2, XCircle, Eye } from 'lucide-react';
+import { Trash2, Plus, Server, CheckCircle2, XCircle, Eye, Cpu } from 'lucide-react';
 
 export default function ModbusConnection() {
     const navigate = useNavigate();
@@ -88,194 +88,246 @@ export default function ModbusConnection() {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
-            <div className="max-w-6xl mx-auto">
-                <div className="flex justify-between items-center mb-6">
-                    <h1 className="text-3xl font-bold text-gray-800 flex items-center gap-3">
-                        <Server className="text-blue-600" size={32} />
-                        Modbus TCP Connections
-                    </h1>
-                    <button
-                        onClick={() => setShowForm(!showForm)}
-                        className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow transition-colors"
-                    >
-                        <Plus size={20} />
-                        New Connection
-                    </button>
+        <div className="space-y-8 animate-in fade-in duration-500 pb-12">
+            {/* Header Section */}
+            <div className="flex flex-wrap items-center justify-between gap-6 bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm">
+                <div className="flex items-center gap-4">
+                    <div className="p-3 bg-blue-600 rounded-2xl text-white shadow-lg shadow-blue-100">
+                        <Server size={24} strokeWidth={2.5} />
+                    </div>
+                    <div>
+                        <h2 className="text-2xl font-black text-slate-900 leading-tight">Modbus TCP Gateways</h2>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Configure and monitor industrial PLC connections</p>
+                    </div>
                 </div>
+                <button
+                    onClick={() => setShowForm(!showForm)}
+                    className={`flex items-center gap-2 px-6 py-2.5 rounded-xl font-black text-[10px] uppercase tracking-widest transition-all ${showForm ? 'bg-amber-100 text-amber-600 hover:bg-amber-200' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-lg shadow-blue-100'}`}
+                >
+                    {showForm ? <XCircle size={14} /> : <Plus size={14} />}
+                    {showForm ? 'Close Editor' : 'New Connection'}
+                </button>
+            </div>
 
-                {/* Connection Form */}
-                {showForm && (
-                    <div className="bg-white rounded-xl shadow-lg p-6 mb-6">
-                        <h2 className="text-xl font-semibold mb-4 text-gray-700">New Modbus Connection</h2>
+            {/* Connection Form Section */}
+            {showForm && (
+                <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl p-8 animate-in slide-in-from-top-4 duration-500">
+                    <div className="mb-8">
+                        <h3 className="text-lg font-black text-slate-900 leading-none">Gateway Node Configuration</h3>
+                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">Network parameters and register mapping</p>
+                    </div>
 
-                        <div className="grid grid-cols-2 gap-4 mb-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Host/IP</label>
+                    <div className="space-y-8">
+                        {/* Network Settings */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Static Host / IP</label>
                                 <input
                                     type="text"
                                     value={formData.host}
                                     onChange={(e) => setFormData({ ...formData, host: e.target.value })}
                                     placeholder="192.168.1.100"
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-50/50 transition-all outline-none"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Port</label>
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Polling Port</label>
                                 <input
                                     type="number"
                                     value={formData.port}
                                     onChange={(e) => setFormData({ ...formData, port: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-50/50 transition-all outline-none"
                                 />
                             </div>
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Unit ID</label>
+                            <div className="space-y-2">
+                                <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Unit Identity</label>
                                 <input
                                     type="number"
                                     value={formData.unitId}
                                     onChange={(e) => setFormData({ ...formData, unitId: e.target.value })}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 focus:ring-4 focus:ring-blue-50/50 transition-all outline-none"
                                 />
                             </div>
                         </div>
 
-                        <div className="mb-4">
-                            <div className="flex justify-between items-center mb-2">
-                                <label className="block text-sm font-medium text-gray-700">Registers</label>
+                        {/* Registers Management */}
+                        <div className="space-y-4">
+                            <div className="flex justify-between items-center border-b border-slate-50 pb-2">
+                                <span className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Register Mapping ({formData.registers.length})</span>
                                 <button
                                     onClick={addRegister}
-                                    className="text-sm text-blue-600 hover:text-blue-700 font-medium"
+                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 hover:bg-blue-50 text-blue-600 rounded-lg text-[10px] font-black uppercase tracking-widest transition-all"
                                 >
-                                    + Add Register
+                                    <Plus size={10} /> Add Channel
                                 </button>
                             </div>
 
-                            <div className="grid grid-cols-5 gap-2 mb-1 px-1">
-                                <span className="text-[10px] font-bold text-gray-400 uppercase">Tag Name</span>
-                                <span className="text-[10px] font-bold text-gray-400 uppercase">Address</span>
-                                <span className="text-[10px] font-bold text-gray-400 uppercase">Type</span>
-                                <span className="text-[10px] font-bold text-gray-400 uppercase">Quantity</span>
-                                <span></span>
+                            <div className="space-y-3">
+                                {formData.registers.map((reg, idx) => (
+                                    <div key={idx} className="grid grid-cols-1 md:grid-cols-5 gap-3 p-4 bg-slate-50/50 rounded-2xl border border-slate-50 items-end animate-in fade-in zoom-in-95 duration-300">
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Channel Name</label>
+                                            <input
+                                                type="text"
+                                                placeholder="e.g. Temp_Sensor"
+                                                value={reg.name}
+                                                onChange={(e) => updateRegister(idx, 'name', e.target.value)}
+                                                className="w-full px-3 py-2 bg-white border border-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Address</label>
+                                            <input
+                                                type="number"
+                                                placeholder="40001"
+                                                value={reg.address}
+                                                onChange={(e) => updateRegister(idx, 'address', parseInt(e.target.value))}
+                                                className="w-full px-3 py-2 bg-white border border-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                                            />
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Type</label>
+                                            <select
+                                                value={reg.type}
+                                                onChange={(e) => updateRegister(idx, 'type', e.target.value)}
+                                                className="w-full px-3 py-2 bg-white border border-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                                            >
+                                                <option value="holding">Holding Register</option>
+                                                <option value="input">Input Register</option>
+                                                <option value="coil">Coil Status</option>
+                                                <option value="discrete">Discrete Input</option>
+                                            </select>
+                                        </div>
+                                        <div className="space-y-1">
+                                            <label className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Quantity</label>
+                                            <input
+                                                type="number"
+                                                value={reg.quantity}
+                                                onChange={(e) => updateRegister(idx, 'quantity', parseInt(e.target.value))}
+                                                className="w-full px-3 py-2 bg-white border border-slate-100 rounded-xl text-xs font-bold text-slate-700 outline-none"
+                                            />
+                                        </div>
+                                        <div className="flex justify-end">
+                                            <button
+                                                onClick={() => removeRegister(idx)}
+                                                className="p-2.5 text-rose-400 hover:bg-rose-50 hover:text-rose-600 rounded-xl transition-all"
+                                            >
+                                                <Trash2 size={16} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
-
-                            {formData.registers.map((reg, idx) => (
-                                <div key={idx} className="grid grid-cols-5 gap-2 mb-2 items-end">
-                                    <input
-                                        type="text"
-                                        placeholder="Tag name"
-                                        value={reg.name}
-                                        onChange={(e) => updateRegister(idx, 'name', e.target.value)}
-                                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                                    />
-                                    <input
-                                        type="number"
-                                        placeholder="Address"
-                                        value={reg.address}
-                                        onChange={(e) => updateRegister(idx, 'address', parseInt(e.target.value))}
-                                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                                    />
-                                    <select
-                                        value={reg.type}
-                                        onChange={(e) => updateRegister(idx, 'type', e.target.value)}
-                                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                                    >
-                                        <option value="holding">Holding</option>
-                                        <option value="input">Input</option>
-                                        <option value="coil">Coil</option>
-                                        <option value="discrete">Discrete</option>
-                                    </select>
-                                    <input
-                                        type="number"
-                                        placeholder="Qty"
-                                        value={reg.quantity}
-                                        onChange={(e) => updateRegister(idx, 'quantity', parseInt(e.target.value))}
-                                        className="px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                                    />
-                                    <button
-                                        onClick={() => removeRegister(idx)}
-                                        className="px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100"
-                                    >
-                                        <Trash2 size={16} />
-                                    </button>
-                                </div>
-                            ))}
                         </div>
 
-                        <div className="flex gap-3">
+                        <div className="flex gap-4 pt-4 border-t border-slate-50">
                             <button
                                 onClick={handleConnect}
-                                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-lg font-medium transition-colors"
+                                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-[0.2em] shadow-xl shadow-blue-100 transition-all active:scale-95 flex items-center justify-center gap-3"
                             >
-                                Connect
+                                <CheckCircle2 size={16} /> Establish Modbus Node
                             </button>
                             <button
                                 onClick={() => setShowForm(false)}
-                                className="px-6 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 rounded-lg font-medium transition-colors"
+                                className="px-8 bg-slate-50 hover:bg-slate-100 text-slate-400 hover:text-slate-600 py-3.5 rounded-2xl font-black text-[11px] uppercase tracking-widest transition-all"
                             >
                                 Cancel
                             </button>
                         </div>
                     </div>
-                )}
+                </div>
+            )}
 
-                {/* Active Connections */}
-                <div className="bg-white rounded-xl shadow-lg p-6">
-                    <h2 className="text-xl font-semibold mb-4 text-gray-700">Modbus Connections</h2>
-                    {connections.length === 0 ? (
-                        <p className="text-gray-400 text-center py-8">No connections found</p>
-                    ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            {connections.map((conn) => (
-                                <div key={conn.id} className={`border ${conn.isActive ? 'border-green-200 bg-green-50/10' : 'border-gray-200'} rounded-lg p-4 hover:shadow-md transition-shadow relative overflow-hidden`}>
-                                    {conn.isActive && <div className="absolute top-0 left-0 w-1 h-full bg-green-500"></div>}
-                                    <div className="flex justify-between items-start">
-                                        <div className="flex-1">
-                                            <div className="flex items-center gap-2 mb-1">
-                                                <h3 className="font-semibold text-gray-800">{conn.host}:{conn.port}</h3>
-                                                {conn.isActive ? (
-                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-green-600 bg-green-100 px-2 py-0.5 rounded-full uppercase">
-                                                        <CheckCircle2 size={10} /> Active
-                                                    </span>
-                                                ) : (
-                                                    <span className="flex items-center gap-1 text-[10px] font-bold text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full uppercase">
-                                                        <XCircle size={10} /> Inactive
-                                                    </span>
-                                                )}
+            {/* Active Connections Grid */}
+            <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-8 flex flex-col ">
+                <div className="mb-8">
+                    <h3 className="text-lg font-black text-slate-900 leading-none">Registered Node Registry</h3>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1.5">Synchronized Modbus TCP slave instances</p>
+                </div>
+
+                {connections.length === 0 ? (
+                    <div className="flex-1 flex flex-col items-center justify-center py-20 text-center space-y-4">
+                        <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center text-slate-200">
+                            <Cpu size={40} />
+                        </div>
+                        <div>
+                            <p className="text-sm font-black text-slate-400 uppercase tracking-tighter">No Active Nodes</p>
+                            <p className="text-[10px] font-bold text-slate-300 max-w-[200px] mt-1 mx-auto">Initialize a new Modbus node using the configuration panel above.</p>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6">
+                        {connections.map((conn) => {
+                            const registers = typeof conn.registers === 'string' ? JSON.parse(conn.registers) : conn.registers;
+                            return (
+                                <div key={conn.id} className="relative bg-white border border-slate-100 rounded-[2rem] p-6 hover:shadow-xl hover:shadow-blue-500/5 transition-all group overflow-hidden">
+                                    {/* Status Bar */}
+                                    <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${conn.isActive ? 'bg-blue-500 shadow-[2px_0_10px_rgba(59,130,246,0.2)]' : 'bg-slate-200'}`} />
+
+                                    <div className="flex justify-between items-start mb-6">
+                                        <div className="flex-1 min-w-0 pr-4">
+                                            <div className="flex items-center gap-3 mb-1">
+                                                <h4 className="text-sm font-black text-slate-800 truncate uppercase tracking-tight">{conn.host}:{conn.port}</h4>
+                                                <div className={`w-2 h-2 rounded-full ${conn.isActive ? 'bg-blue-500 animate-pulse' : 'bg-slate-300'}`} />
                                             </div>
-                                            <p className="text-xs text-gray-500">Unit ID: {conn.unit_id}</p>
-                                            <div className="mt-2 flex flex-wrap gap-1">
-                                                {(typeof conn.registers === 'string' ? JSON.parse(conn.registers) : conn.registers).map((reg, idx) => (
-                                                    <span key={idx} className="text-[10px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">
-                                                        {reg.name} ({reg.type[0].toUpperCase()}@{reg.address})
-                                                    </span>
-                                                ))}
+                                            <div className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest">
+                                                <span className={conn.isActive ? 'text-blue-500' : 'text-slate-400'}>
+                                                    {conn.isActive ? 'Stream Ready' : 'Node Offline'}
+                                                </span>
                                             </div>
                                         </div>
-                                        <div className="flex gap-1">
+
+                                        <div className="flex items-center gap-2">
                                             {conn.isActive && (
                                                 <button
                                                     onClick={() => navigate(`/modbus-detail/${conn.id}`)}
-                                                    className="text-blue-600 hover:text-blue-800 p-2 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors"
-                                                    title="View Tag Details"
+                                                    className="p-2.5 bg-slate-50 hover:bg-blue-600 text-slate-400 hover:text-white rounded-xl transition-all active:scale-90"
+                                                    title="Channel Mapping"
                                                 >
-                                                    <Eye size={18} />
+                                                    <Eye size={16} />
                                                 </button>
                                             )}
                                             <button
                                                 onClick={() => handleDelete(conn.id)}
-                                                className="text-red-500 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-colors"
-                                                title="Delete Connection"
+                                                className="p-2.5 bg-slate-50 hover:bg-rose-600 text-slate-400 hover:text-white rounded-xl transition-all active:scale-90"
+                                                title="Deactivate Node"
                                             >
-                                                <Trash2 size={18} />
+                                                <Trash2 size={16} />
                                             </button>
                                         </div>
                                     </div>
+
+                                    <div className="grid grid-cols-2 gap-4">
+                                        <div className="bg-slate-50 rounded-2xl p-4 flex flex-col justify-center border border-slate-50">
+                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Unit Identity</span>
+                                            <span className="text-xs font-black text-slate-700">{conn.unit_id}</span>
+                                        </div>
+                                        <div className="bg-slate-50 rounded-2xl p-4 flex flex-col justify-center border border-slate-50">
+                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Active Channels</span>
+                                            <span className="text-xs font-black text-slate-700">{registers.length}</span>
+                                        </div>
+                                    </div>
+
+                                    {/* <div className="mt-4 space-y-2">
+                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Channel Definitions</span>
+                                        <div className="flex flex-wrap gap-2">
+                                            {registers.slice(0, 4).map((reg, idx) => (
+                                                <div key={idx} className="bg-blue-50/50 border border-blue-100 text-[9px] font-black text-blue-600 px-3 py-1 rounded-lg uppercase tracking-wider">
+                                                    {reg.name} ({reg.type[0]}@{reg.address})
+                                                </div>
+                                            ))}
+                                            {registers.length > 4 && (
+                                                <div className="bg-slate-50 border border-slate-100 text-[9px] font-black text-slate-400 px-3 py-1 rounded-lg">
+                                                    +{registers.length - 4} MORE
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div> */}
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                            );
+                        })}
+                    </div>
+                )}
             </div>
         </div>
     );

@@ -35,7 +35,7 @@ class ModbusManager {
             this.stopBroker(id);
         }
 
-        console.log(`[ModbusManager] Connecting to Modbus ${host}:${port} (ID: ${id})`);
+        console.log(`[ModbusManager] 🛰️ Connecting to Modbus ${host}:${port} (ID: ${id})`);
 
         const socket = new net.Socket();
         const client = new Modbus.client.TCP(socket, unit_id || 1);
@@ -47,7 +47,12 @@ class ModbusManager {
         };
 
         socket.on('connect', () => {
-            console.log(`[ModbusManager] Connected to ${host}:${port}`);
+            console.log(`[ModbusManager] ✅ Connected to ${host}:${port}`);
+
+            // Safety: Clear any existing interval before starting a new one
+            if (connectionInfo.interval) {
+                clearInterval(connectionInfo.interval);
+            }
 
             // Start polling
             connectionInfo.interval = setInterval(() => {
@@ -56,12 +61,15 @@ class ModbusManager {
         });
 
         socket.on('error', (err) => {
-            console.error(`[ModbusManager] Error on ${host}:`, err.message);
+            console.error(`[ModbusManager] ❌ Connection error on ${host}:`, err.message);
         });
 
         socket.on('close', () => {
-            console.log(`[ModbusManager] Connection closed for ${host}`);
-            if (connectionInfo.interval) clearInterval(connectionInfo.interval);
+            console.log(`[ModbusManager] 🔌 Connection closed for ${host}`);
+            if (connectionInfo.interval) {
+                clearInterval(connectionInfo.interval);
+                connectionInfo.interval = null;
+            }
         });
 
         socket.connect({ host, port: port || 502 });
@@ -69,38 +77,58 @@ class ModbusManager {
     }
 
     async pollRegisters(id, client, registers, sourceInfo) {
-        const parsedRegisters = typeof registers === 'string' ? JSON.parse(registers) : registers;
+        let parsedRegisters;
+        try {
+            parsedRegisters = typeof registers === 'string' ? JSON.parse(registers) : registers;
+        } catch (e) {
+            console.error(`[ModbusManager] ❌ CRITICAL: Invalid registers JSON for connection ${id}`);
+            return;
+        }
 
-        for (const reg of parsedRegisters) {
-            try {
-                let promise;
-                if (reg.type === 'holding') {
-                    promise = client.readHoldingRegisters(reg.address, reg.quantity || 1);
-                } else if (reg.type === 'input') {
-                    promise = client.readInputRegisters(reg.address, reg.quantity || 1);
-                } else if (reg.type === 'discrete') {
-                    promise = client.readDiscreteInputs(reg.address, reg.quantity || 1);
-                } else if (reg.type === 'coil') {
-                    promise = client.readCoils(reg.address, reg.quantity || 1);
+        if (!Array.isArray(parsedRegisters)) return;
+
+        try {
+            const redis = await getRedisClient();
+
+            for (const reg of parsedRegisters) {
+                if (!reg || !reg.name || reg.address === undefined) continue;
+
+                try {
+                    let promise;
+                    if (reg.type === 'holding') {
+                        promise = client.readHoldingRegisters(reg.address, reg.quantity || 1);
+                    } else if (reg.type === 'input') {
+                        promise = client.readInputRegisters(reg.address, reg.quantity || 1);
+                    } else if (reg.type === 'discrete') {
+                        promise = client.readDiscreteInputs(reg.address, reg.quantity || 1);
+                    } else if (reg.type === 'coil') {
+                        promise = client.readCoils(reg.address, reg.quantity || 1);
+                    }
+
+                    if (promise) {
+                        const resp = await promise;
+
+                        // Support both body and _body for different jsmodbus versions
+                        const responseBody = resp.response.body || resp.response._body;
+
+                        if (responseBody && responseBody.values && responseBody.values.length > 0) {
+                            const value = responseBody.values[0];
+                            const valueStr = (value !== undefined && value !== null) ? value.toString() : '0';
+
+                            // 1. Live Notification
+                            await redis.publish(reg.name, valueStr);
+
+                            // 2. Centralized Persistence
+                            const deviceName = sourceInfo?.broker_name || sourceInfo?.host || 'MODBUS';
+                            await tagsRepository.saveTag(reg.name, valueStr, deviceName);
+                        }
+                    }
+                } catch (err) {
+                    console.error(`[ModbusManager] ⚠️ Failed to poll ${reg.name} on ID ${id}:`, err.message);
                 }
-
-                if (promise) {
-                    const resp = await promise;
-                    const value = resp.response._body.values[0]; // Simplified: taking first value
-
-                    const redis = await getRedisClient();
-                    const valueStr = value.toString();
-
-                    // 1. Live Notification
-                    await redis.publish(reg.name, valueStr);
-
-                    // 2. Centralized Persistence (Redis Cache + TimescaleDB)
-                    const deviceName = sourceInfo?.broker_name || sourceInfo?.host || 'MODBUS';
-                    await tagsRepository.saveTag(reg.name, valueStr, deviceName);
-                }
-            } catch (err) {
-                console.error(`[ModbusManager] Failed to poll ${reg.name} on connection ${id}:`, err.message);
             }
+        } catch (globalErr) {
+            console.error(`[ModbusManager] ❌ Redis/System error in polling loop ${id}:`, globalErr.message);
         }
     }
 
@@ -130,4 +158,4 @@ class ModbusManager {
 }
 
 const modbusManager = new ModbusManager();
-module.exports = modbusManager;
+module.exports = modbusManager; 

@@ -2,7 +2,6 @@ const timescalePool = require("../db/timescaleDb");
 
 class TimescaleRepository {
     async insertTagData(tagName, value, device) {
-        // console.log(`[TimescaleRepo] Attempting insert: ${tagName} = ${value} (${device})`);
         const query = `
             INSERT INTO tag_data (tag_name, tag_value, device, time)
             VALUES ($1, $2, $3, NOW())
@@ -13,9 +12,9 @@ class TimescaleRepository {
 
         try {
             await timescalePool.query(query, [tagName, jsonValue, device]);
-            // console.log(`[TimescaleRepo] SUCCESS: ${tagName} persisted.`);
+            console.log(`[TimescaleRepo] 💾 Persisted: ${tagName}`);
         } catch (err) {
-            console.error(`[TimescaleRepo] DB Error for ${tagName}:`, err.message);
+            console.error(`[TimescaleRepo] ❌ Persistence Failed for ${tagName}:`, err.message);
             throw err;
         }
     }
@@ -31,6 +30,7 @@ class TimescaleRepository {
         if (tagNames && Array.isArray(tagNames) && tagNames.length > 0) {
             params.push(tagNames);
             query += ` AND tag_name = ANY($${params.length})`;
+            // console.log(`[TimescaleRepo] Filtering by ${tagNames.length} tags...`);
         }
         if (device) {
             params.push(device);

@@ -194,19 +194,19 @@ export default function ArManagement() {
 
     return (
         <div className="space-y-8 h-full flex flex-col">
-            {/* Header Card */}
-            <div className="bg-white rounded-[2rem] p-6 shadow-sm border border-gray-100 relative overflow-hidden group">
-                <div className="absolute right-0 top-0 w-64 h-64 bg-indigo-50 rounded-full -mr-32 -mt-32 transition-transform group-hover:scale-110 duration-700 opacity-50" />
+            {/* Header Card - Compact Version */}
+            <div className="bg-white rounded-[2rem] py-4 px-8 shadow-sm border border-gray-100 relative overflow-hidden group">
+                <div className="absolute right-0 top-0 w-32 h-32 bg-indigo-50 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-110 duration-700 opacity-50" />
 
-                <div className="relative flex justify-between items-center flex-wrap gap-4">
+                <div className="relative flex justify-between items-center gap-6">
                     <div className="flex gap-4 items-center">
-                        <div className="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-white shadow-xl shadow-indigo-100 rotate-2 group-hover:rotate-0 transition-transform">
-                            <Database size={24} />
+                        <div className="w-12 h-12 bg-indigo-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-indigo-100 rotate-2 group-hover:rotate-0 transition-transform flex-shrink-0">
+                            <Database size={20} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-900 tracking-tighter leading-none mb-1">AR Tag Registry</h2>
-                            <p className="text-gray-400 font-bold max-w-md leading-tight text-[11px]">
-                                Manage your geo-spatially mapped industrial signals and environmental tags.
+                            <h2 className="text-xl font-black text-gray-900 tracking-tighter leading-none mb-1 uppercase italic">AR Tag Registry</h2>
+                            <p className="text-gray-400 font-bold max-w-md leading-tight text-[9px] uppercase tracking-widest">
+                                Geo-spatial mapping of industrial telemetry signals.
                             </p>
                         </div>
                     </div>
@@ -214,15 +214,15 @@ export default function ArManagement() {
                     <div className="flex gap-3">
                         <button
                             onClick={() => window.location.href = '/ar-mode'}
-                            className="bg-gray-50 text-gray-700 px-8 py-4 rounded-3xl font-black uppercase tracking-widest text-[10px] hover:bg-gray-100 transition-all flex items-center gap-2"
+                            className="bg-gray-50 text-gray-700 px-6 py-2.5 rounded-2xl font-black uppercase tracking-widest text-[9px] hover:bg-gray-100 transition-all flex items-center gap-2 border border-gray-100"
                         >
-                            <ExternalLink size={14} /> View AR Experience
+                            <ExternalLink size={12} /> Gallery
                         </button>
                         <button
                             onClick={() => window.location.href = '/ar-mode'}
-                            className="bg-indigo-600 text-white px-8 py-4 rounded-3xl font-black uppercase tracking-widest text-[10px] hover:bg-indigo-700 shadow-xl shadow-indigo-200 transition-all flex items-center gap-2"
+                            className="bg-indigo-600 text-white px-6 py-2.5 rounded-2xl font-black uppercase tracking-widest text-[9px] hover:bg-indigo-700 shadow-xl shadow-indigo-200 transition-all flex items-center gap-2"
                         >
-                            <Plus size={14} /> New Deployment
+                            <Plus size={12} /> Deployment
                         </button>
                     </div>
                 </div>
