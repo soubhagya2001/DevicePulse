@@ -31,15 +31,15 @@ import {
   LayoutDashboard,
   Factory
 } from 'lucide-react';
-import { format, startOfDay } from 'date-fns';
+import { format, startOfDay,subDays } from 'date-fns';
 
 const Home = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('production');
-  const [dateRange, setDateRange] = useState({
-    start: format(startOfDay(new Date()), "yyyy-MM-dd'T'HH:mm"),
-    end: format(new Date(), "yyyy-MM-dd'T'HH:mm")
-  });
+ const [dateRange, setDateRange] = useState({
+  start: format(startOfDay(subDays(new Date(), 2)), "yyyy-MM-dd'T'HH:mm"),
+  end: format(new Date(), "yyyy-MM-dd'T'HH:mm")
+});
   const [historicalData, setHistoricalData] = useState([]);
 
   // Stop camera on mount (ensures cleanup after login/signup)

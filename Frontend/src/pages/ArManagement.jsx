@@ -216,7 +216,7 @@ export default function ArManagement() {
                             onClick={() => window.location.href = '/ar-mode'}
                             className="bg-gray-50 text-gray-700 px-6 py-2.5 rounded-2xl font-black uppercase tracking-widest text-[9px] hover:bg-gray-100 transition-all flex items-center gap-2 border border-gray-100"
                         >
-                            <ExternalLink size={12} /> Gallery
+                            <ExternalLink size={12} /> AR
                         </button>
                         <button
                             onClick={() => window.location.href = '/ar-mode'}
