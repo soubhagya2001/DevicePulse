@@ -48,7 +48,8 @@ export default function ArManagement() {
             const data = await getArMappings(user.id);
             setMappings(data);
             const tags = await fetchTags();
-            setAvailableTags(tags);
+            const tagsArray = Array.isArray(tags) ? tags : Object.keys(tags || {});
+            setAvailableTags(tagsArray);
         } catch (err) {
             console.error(err);
             addToast({

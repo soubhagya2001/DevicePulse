@@ -75,7 +75,8 @@ export default function ArMode() {
                 }
 
                 const tags = await fetchTags();
-                setAvailableTags(tags);
+                const tagsArray = Array.isArray(tags) ? tags : Object.keys(tags || {});
+                setAvailableTags(tagsArray);
             } catch (err) {
                 console.error("Failed to load AR data:", err);
             }

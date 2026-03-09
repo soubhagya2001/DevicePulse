@@ -37,17 +37,17 @@ class TagsRepository {
       const subscriber = redisClient.duplicate();
       await subscriber.connect();
 
-      console.log("[TagsRepo] 🔥 INGESTION ENGINE: Starting Global Subscriber (PSUBSCRIBE *)...");
+      // console.log("[TagsRepo] 🔥 INGESTION ENGINE: Starting Global Subscriber (PSUBSCRIBE *)...");
 
       await subscriber.pSubscribe('*', async (message, channel) => {
         // Skip internal redis channels if any (usually starting with __)
         if (channel.startsWith('__')) return;
 
-        console.log(`[TagsRepo] 📡 Incoming Telemetry: Channel '${channel}', Message: '${message}'`);
+        // console.log(`[TagsRepo] 📡 Incoming Telemetry: Channel '${channel}', Message: '${message}'`);
 
         // Log to TimescaleDB
         await timescaleService.saveTagData(channel, message, 'SYSTEM');
-        console.log(`[TagsRepo] 💾 Global Subscriber: Tag '${channel}' with value '${message}' persisted.`);
+        // console.log(`[TagsRepo] 💾 Global Subscriber: Tag '${channel}' with value '${message}' persisted.`);
       });
 
     } catch (err) {

@@ -12,7 +12,7 @@ class TimescaleRepository {
 
         try {
             await timescalePool.query(query, [tagName, jsonValue, device]);
-            console.log(`[TimescaleRepo] 💾 Persisted: ${tagName}`);
+            // console.log(`[TimescaleRepo] 💾 Persisted: ${tagName}`);
         } catch (err) {
             console.error(`[TimescaleRepo] ❌ Persistence Failed for ${tagName}:`, err.message);
             throw err;

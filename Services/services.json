@@ -2,28 +2,28 @@
     "services": [
         {
             "name": "Default data simulator",
-            "enabled": true,
+            "enabled": false,
             "type": "node",
             "path": "E:\\Ashley\\Services\\Data-Simulator\\index.js",
             "command": "npm run dev"
         },
         {
             "name": "Modbus Data Simulator",
-            "enabled": true,
+            "enabled": false,
             "type": "node",
             "path": "E:\\Ashley\\Services\\Modbus-Data-Simulator\\server.js",
             "command": "node server.js"
         },
         {
             "name": "MQTT Mosquito",
-            "enabled": true,
+            "enabled": false,
             "type": "node",
             "path": "E:\\Ashley\\Services\\Mosquitor-Mqtt-Data_generator\\index.js",
             "command": "node index.js"
         },
         {
             "name": "MQTT HiveMQ",
-            "enabled": true,
+            "enabled": false,
             "type": "node",
             "path": "E:\\Ashley\\Services\\mqtt-generator\\publisher.js",
             "command": "node publisher.js"

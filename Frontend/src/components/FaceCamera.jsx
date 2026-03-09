@@ -42,8 +42,8 @@ const FaceCamera = forwardRef(({ onPeopleCountChange, onModelLoaded }, ref) => {
         if (results.multiFaceLandmarks) {
             for (const landmarks of results.multiFaceLandmarks) {
                 drawConnectors(canvasCtx, landmarks, FACEMESH_TESSELATION, { color: '#C0C0C070', lineWidth: 1 });
-                drawConnectors(canvasCtx, landmarks, FACEMESH_RIGHT_EYE, { color: '#000000ff', lineWidth: 2 });
-                drawConnectors(canvasCtx, landmarks, FACEMESH_LEFT_EYE, { color: '#000000ff', lineWidth: 2 });
+                drawConnectors(canvasCtx, landmarks, FACEMESH_RIGHT_EYE, { color: '#C0C0C070', lineWidth: 2 });
+                drawConnectors(canvasCtx, landmarks, FACEMESH_LEFT_EYE, { color: '#C0C0C070', lineWidth: 2 });
                 drawConnectors(canvasCtx, landmarks, FACEMESH_FACE_OVAL, { color: '#E0E0E0', lineWidth: 2 });
                 canvasCtx.setLineDash([5, 5]);
                 canvasCtx.strokeStyle = '#00FFAA';
