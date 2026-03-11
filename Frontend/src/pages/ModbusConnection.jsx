@@ -256,7 +256,7 @@ export default function ModbusConnection() {
                         </div>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
                         {connections.map((conn) => {
                             const registers = typeof conn.registers === 'string' ? JSON.parse(conn.registers) : conn.registers;
                             return (
@@ -297,32 +297,34 @@ export default function ModbusConnection() {
                                         </div>
                                     </div>
 
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <div className="bg-slate-50 rounded-2xl p-4 flex flex-col justify-center border border-slate-50">
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Unit Identity</span>
-                                            <span className="text-xs font-black text-slate-700">{conn.unit_id}</span>
+                                    <div className="space-y-4">
+                                        <div className="bg-slate-50 rounded-2xl p-4 space-y-2">
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Unit Identity</span>
+                                                <span className="text-[10px] font-black text-slate-600 truncate max-w-[150px]">{conn.unit_id}</span>
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Active Channels</span>
+                                                <span className="text-[10px] font-black text-slate-600 truncate max-w-[150px]">{registers.length}</span>
+                                            </div>
                                         </div>
-                                        <div className="bg-slate-50 rounded-2xl p-4 flex flex-col justify-center border border-slate-50">
-                                            <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Active Channels</span>
-                                            <span className="text-xs font-black text-slate-700">{registers.length}</span>
-                                        </div>
-                                    </div>
 
-                                    {/* <div className="mt-4 space-y-2">
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Channel Definitions</span>
-                                        <div className="flex flex-wrap gap-2">
-                                            {registers.slice(0, 4).map((reg, idx) => (
-                                                <div key={idx} className="bg-blue-50/50 border border-blue-100 text-[9px] font-black text-blue-600 px-3 py-1 rounded-lg uppercase tracking-wider">
-                                                    {reg.name} ({reg.type[0]}@{reg.address})
-                                                </div>
-                                            ))}
-                                            {registers.length > 4 && (
-                                                <div className="bg-slate-50 border border-slate-100 text-[9px] font-black text-slate-400 px-3 py-1 rounded-lg">
-                                                    +{registers.length - 4} MORE
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div> */}
+                                        {/* <div className="mt-4 space-y-2">
+                                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Channel Definitions</span>
+                                            <div className="flex flex-wrap gap-2">
+                                                {registers.slice(0, 4).map((reg, idx) => (
+                                                    <div key={idx} className="bg-blue-50/50 border border-blue-100 text-[9px] font-black text-blue-600 px-3 py-1 rounded-lg uppercase tracking-wider">
+                                                        {reg.name} ({reg.type[0]}@{reg.address})
+                                                    </div>
+                                                ))}
+                                                {registers.length > 4 && (
+                                                    <div className="bg-slate-50 border border-slate-100 text-[9px] font-black text-slate-400 px-3 py-1 rounded-lg">
+                                                        +{registers.length - 4} MORE
+                                                    </div>
+                                                )}
+                                            </div>
+                                        </div> */}
+                                    </div>
                                 </div>
                             );
                         })}
