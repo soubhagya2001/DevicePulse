@@ -198,23 +198,6 @@ export default function ChartPage() {
   };
 
 
-  const _handleGenerateGraph = async () => {
-    try {
-      const config = await fetchChart();
-      console.log(`Config in handle generate graph : `, config);
-      const newChart = { id: config?.id || Date.now(), config, data: [] };
-      setAllCharts((prev) => [...prev, newChart]);
-      config.tags.forEach((tag) => {
-        if (!subscribedTags.has(tag)) {
-          wsClient.subscribe(tag);
-          setSubscribedTags((prev) => new Set([...prev, tag]));
-        }
-      });
-    } catch (err) {
-      console.error("Error generating graph:", err);
-    }
-  };
-
   const toggleTag = (tag, type) => {
     if (selectedCategory && selectedCategory !== type) {
       alert(`⚠️ Tag Source Conflict\n\nYou are currently selecting tags from: ${selectedCategory.toUpperCase()}\n\nPlease finish selecting from this source or click "Clear Selection" to switch to: ${type.toUpperCase()}`);
@@ -324,15 +307,6 @@ export default function ChartPage() {
             </div>
           )}
         </div>
-        {/* Generate button */}
-        {/* <div className="p-4">
-          <button
-            onClick={handleGenerateGraph}
-            className="px-6 py-2 bg-green-500 text-white font-semibold rounded-lg shadow hover:bg-green-600"
-          >
-            Generate Graph
-          </button>
-        </div> */}
       </div>
       {selectedTags.length > 0 && (
         <ChatPanel
